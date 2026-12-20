@@ -161,6 +161,14 @@
     .writerPhotoFrame img { display:block; width:auto; height:auto; max-width:min(100%,440px); max-height:min(46vh,420px); object-fit:contain; object-position:center; border-radius:12px; background:#f5f4ef; box-shadow:0 8px 28px rgba(31,35,30,.09); }
     .writerModalMeta { display:flex; flex-wrap:wrap; gap:7px 16px; margin:0 0 12px; color:var(--muted); font-size:11px; }
     .writerModalMeta span { display:inline-block; }
+    /* Yazar profili ile haritadaki yayımlanmış mekânlar arasındaki bağlantı */
+    .writerPlaces { margin:16px 0; padding-top:14px; border-top:1px solid var(--line); }
+    .writerPlaces[hidden] { display:none !important; }
+    .writerPlacesList { display:grid; gap:8px; margin-top:9px; }
+    .writerPlaceButton { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fbfaf7; color:var(--ink); text-align:left; }
+    .writerPlaceButton:hover { border-color:#d4c6b2; background:white; }
+    .writerPlaceButton strong { font:600 14px var(--serif); }
+    .writerPlaceButton small { color:var(--muted); font-size:10px; }
     .modalClose { position: absolute; right: 16px; top: 16px; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); }
     .modal h2 { margin: 8px 40px 8px 0; font: 600 31px var(--serif); }
     .modal p { color: var(--muted); font-size: 12px; line-height: 1.9; }
@@ -468,6 +476,10 @@
       <div class="writerModalMeta" id="writerModalMeta"></div>
       <p id="writerModalBio"></p>
       <p id="writerModalRelation"></p>
+      <section class="writerPlaces" id="writerPlacesSection" hidden aria-label="Yazarla ilişkili edebî mekânlar">
+        <div class="eyebrow">Haritadaki edebî mekânlar</div>
+        <div class="writerPlacesList" id="writerPlacesList"></div>
+      </section>
       <div class="modalSources" id="writerModalSources"></div>
       <button class="btn" id="modalMapBtn" type="button" hidden style="margin-top:18px">Sakarya Türküsü'nü haritada gör ↗</button>
     </div>
@@ -537,12 +549,53 @@
     }
 
     const writerModal = document.getElementById("writerModal");
+
+    function renderWriterPlaces(writer) {
+      const section = document.getElementById("writerPlacesSection");
+      const list = document.getElementById("writerPlacesList");
+      if (!section || !list) return;
+
+      list.replaceChildren();
+      const records = window.publishedLocatedLiteraryRecords;
+      const needle = (writer.title || "").toLocaleLowerCase("tr").trim();
+      const matches = Array.isArray(records) && needle
+        ? records.filter(record => (record.author || "").toLocaleLowerCase("tr").includes(needle))
+        : [];
+
+      section.hidden = matches.length === 0;
+      matches.forEach(record => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "writerPlaceButton";
+
+        const title = document.createElement("strong");
+        title.textContent = record.place_name || record.title || "Edebî mekân";
+
+        const detail = document.createElement("small");
+        detail.textContent = [record.work_title, record.district].filter(Boolean).join(" · ") || "Haritada yayımlanmış edebî kayıt";
+
+        button.append(title, detail);
+        button.addEventListener("click", () => {
+          const opened = typeof window.focusLiteraryRecord === "function" &&
+            window.focusLiteraryRecord(record.id);
+          if (!opened) {
+            showToast("Harita kaydı henüz açılamadı. Biraz sonra tekrar dene.");
+            return;
+          }
+          writerModal.classList.remove("open");
+          document.getElementById("harita").scrollIntoView({ behavior: "smooth" });
+        });
+        list.appendChild(button);
+      });
+    }
+
     function openWriter(id) {
       const writer = writers[id]; if (!writer) return;
       document.getElementById("writerModalEyebrow").textContent = writer.eyebrow;
       document.getElementById("writerModalTitle").textContent = writer.title;
       document.getElementById("writerModalBio").textContent = writer.bio;
       document.getElementById("writerModalRelation").textContent = writer.relation;
+      renderWriterPlaces(writer);
       const meta = document.getElementById("writerModalMeta");
       meta.replaceChildren();
       writer.eyebrow.split(" · ").filter(Boolean).forEach(value => {
