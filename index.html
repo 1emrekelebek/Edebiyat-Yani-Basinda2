@@ -557,9 +557,19 @@
 
       list.replaceChildren();
       const records = window.publishedLocatedLiteraryRecords;
-      const needle = (writer.title || "").toLocaleLowerCase("tr").trim();
-      const matches = Array.isArray(records) && needle
-        ? records.filter(record => (record.author || "").toLocaleLowerCase("tr").includes(needle))
+      const writerName = (writer.title || "").toLocaleLowerCase("tr").trim();
+      const matches = Array.isArray(records) && writerName
+        ? records.filter(record => {
+            const authorName = (record.author || "").toLocaleLowerCase("tr").trim();
+            if (!authorName) return false;
+            if (authorName.includes(writerName) || writerName.includes(authorName)) return true;
+            const authorParts = authorName.split(/\s+/).filter(part => part.length >= 3);
+            const writerParts = writerName.split(/\s+/).filter(part => part.length >= 3);
+            if (!authorParts.length || !writerParts.length) return false;
+            const shorter = authorParts.length <= writerParts.length ? authorParts : writerParts;
+            const longer = authorParts.length <= writerParts.length ? writerParts : authorParts;
+            return shorter.every(part => longer.includes(part));
+          })
         : [];
 
       section.hidden = matches.length === 0;
