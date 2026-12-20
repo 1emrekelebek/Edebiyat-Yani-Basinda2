@@ -168,4 +168,153 @@
   });
 
   renderChecks();
+
+
+  // Yazar profilleri için bağımsız yayın öncesi kontrol alanı.
+  const writerEditor = document.getElementById('writerEditor');
+  if (writerEditor) {
+    const writerGrid = writerEditor.querySelector('.formgrid');
+    if (writerGrid) {
+      const writerPanel = document.createElement('aside');
+      writerPanel.id = 'writerQualityPanel';
+      writerPanel.className = 'quality-panel';
+      writerPanel.setAttribute('aria-live', 'polite');
+      writerPanel.setAttribute('aria-label', 'Yazar profili yayın öncesi içerik kontrolü');
+      writerGrid.insertAdjacentElement('afterend', writerPanel);
+
+      const getWriterValue = (name) => {
+        const field = writerEditor.elements.namedItem(name);
+        return field && typeof field.value === 'string' ? field.value.trim() : '';
+      };
+
+      const isHttpUrl = (value) => {
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (_) {
+          return false;
+        }
+      };
+
+      function renderWriterChecks() {
+        const name = getWriterValue('name');
+        const profession = getWriterValue('profession');
+        const years = getWriterValue('years');
+        const bio = getWriterValue('bio');
+        const sakaryaRelation = getWriterValue('sakarya_relation');
+        const sourceTitle = getWriterValue('source_title');
+        const sourceUrl = getWriterValue('source_url');
+        const status = getWriterValue('status');
+        const photoPreview = document.getElementById('writerPreview');
+        const photoInput = document.getElementById('writerPhoto');
+        const hasPhoto = Boolean(photoPreview && photoPreview.querySelector('img')) ||
+          Boolean(photoInput && photoInput.files && photoInput.files.length);
+
+        const list = document.createElement('ul');
+        list.className = 'quality-panel__list';
+        let errors = 0;
+        let warnings = 0;
+        let checks = 0;
+
+        if (name) {
+          addItem(list, 'ok', 'Yazar adı girilmiş.', 'Profilin temel kimlik alanı boş değil.');
+          checks += 1;
+        } else {
+          addItem(list, 'error', 'Yazar adı eksik.', 'Yazar profilini kaydetmek için ad ve soyad alanını doldur.');
+          errors += 1;
+        }
+
+        if (bio) {
+          addItem(list, 'ok', 'Biyografi metni girilmiş.', 'Biyografideki yaşam ve eser bilgilerini güvenilir kaynaklarla karşılaştır.');
+          checks += 1;
+        } else {
+          addItem(list, 'warning', 'Biyografi eksik.', 'Yazarın yaşamı ve edebî üretimi hakkında kaynaklarla doğrulanmış kısa bir biyografi hazırla.');
+          warnings += 1;
+        }
+
+        if (years) {
+          addItem(list, 'ok', 'Yaşam yılları alanı doldurulmuş.', 'Tarihleri güvenilir bir biyografik kaynakla kontrol et; emin olmadığın yılı tahmin etme.');
+          checks += 1;
+        } else {
+          addItem(list, 'warning', 'Yaşam yılları belirtilmemiş.', 'Doğrulanabiliyorsa doğum-ölüm yıllarını, yaşayan yazarlarda uygun yaşam bilgisini kaynakla birlikte belirt.');
+          warnings += 1;
+        }
+
+        if (sakaryaRelation) {
+          addItem(list, 'ok', 'Sakarya bağlantısı açıklanmış.', 'İlişkinin türünü (yaşam, eğitim, ziyaret, eser veya metin bağlantısı) açıkça belirt ve kaynakla kanıtla.');
+          checks += 1;
+        } else {
+          addItem(list, 'warning', 'Sakarya bağlantısı açıklanmamış.', 'Yazarın Sakarya ile ilişkisi varsa kanıtlanabilir biçimde açıkla. Doğrulanamıyorsa ilişki varmış gibi yazma.');
+          warnings += 1;
+        }
+
+        if (sourceTitle && sourceUrl) {
+          if (isHttpUrl(sourceUrl)) {
+            addItem(list, 'ok', 'Kaynak adı ve bağlantısı girilmiş.', 'Bağlantı biçimi kontrol edildi; kaynağın güvenilirliği ve metni gerçekten desteklediği ayrıca incelenmelidir.');
+            checks += 1;
+          } else {
+            addItem(list, 'error', 'Kaynak bağlantısı geçerli görünmüyor.', 'Kaynak adresini http:// veya https:// ile başlayan tam bir bağlantı olarak gir.');
+            errors += 1;
+          }
+        } else {
+          addItem(list, 'warning', 'Kaynak bilgisi tamamlanmamış.', 'Biyografi ve Sakarya bağlantısını destekleyen kaynağın adını ve erişilebilir bağlantısını ekle.');
+          warnings += 1;
+        }
+
+        if (profession) {
+          addItem(list, 'ok', 'Meslek / edebî kimlik alanı doldurulmuş.', 'Şair, romancı, hikâyeci gibi tanımı kaynaklarla uyumlu kullan.');
+          checks += 1;
+        } else {
+          addItem(list, 'warning', 'Meslek / edebî kimlik belirtilmemiş.', 'Uygun olduğunda yazarın edebî kimliğini ekle.');
+          warnings += 1;
+        }
+
+        if (hasPhoto) {
+          addItem(list, 'ok', 'Fotoğraf seçilmiş veya mevcut fotoğraf korunuyor.', 'Fotoğrafın kullanım iznini, doğru kişiye ait olduğunu ve kaynak bilgisini ayrıca kontrol et.');
+          checks += 1;
+        } else {
+          addItem(list, 'warning', 'Yazar fotoğrafı eklenmemiş (isteğe bağlı).', 'Uygun ve kullanım hakkı doğrulanmış bir fotoğraf ekleyebilirsin. Fotoğraf olmaması tek başına profili geçersiz yapmaz.');
+          warnings += 1;
+        }
+
+        const heading = document.createElement('h3');
+        heading.className = 'quality-panel__heading';
+        heading.textContent = 'Yazar profili · yayın öncesi içerik kontrolü';
+
+        const intro = document.createElement('p');
+        intro.className = 'quality-panel__intro';
+        intro.textContent = status === 'published'
+          ? 'Bu profil yayımlanmış olarak işaretlenecek. Eksik bilgileri ve kaynakları gözden geçir.'
+          : 'Yazar profilini hazırlarken aşağıdaki bilimsel ve içerik kontrollerini kullanabilirsin.';
+
+        const summary = document.createElement('p');
+        summary.className = 'quality-panel__summary';
+        summary.textContent = errors || warnings
+          ? 'Kontrol özeti: ' + errors + ' hata · ' + warnings + ' uyarı · ' + checks + ' tamamlanan kontrol'
+          : 'Kontrol özeti: ' + checks + ' temel kontrol tamamlandı.';
+
+        const note = document.createElement('p');
+        note.className = 'quality-panel__note';
+        note.textContent = 'Bu alan yalnızca formdaki bilgilerin bulunup bulunmadığını ve kaynak bağlantısının biçimini kontrol eder. Biyografinin doğruluğunu, yaşam tarihlerini, Sakarya ilişkisini, fotoğrafın kişiye ait olduğunu veya kullanım hakkını otomatik olarak doğrulamaz. Yayımlamadan önce bu bilgileri güvenilir kaynaklardan araştırmacı olarak doğrula. Uyarılar kaydetme işlemini engellemez.';
+
+        writerPanel.replaceChildren(heading, intro, summary, list, note);
+      }
+
+      writerEditor.addEventListener('input', renderWriterChecks);
+      writerEditor.addEventListener('change', renderWriterChecks);
+      writerEditor.addEventListener('reset', () => window.setTimeout(renderWriterChecks, 0));
+
+      const writerRecords = document.getElementById('writerRecords');
+      if (writerRecords) {
+        writerRecords.addEventListener('click', () => window.setTimeout(renderWriterChecks, 0));
+      }
+
+      ['clearWriter', 'deleteWriter'].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) button.addEventListener('click', () => window.setTimeout(renderWriterChecks, 0));
+      });
+
+      renderWriterChecks();
+    }
+  }
 })();
