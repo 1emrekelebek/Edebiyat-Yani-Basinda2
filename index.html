@@ -119,6 +119,8 @@
     .detailMeta strong { display:block; margin-top:2px; color:var(--ink); font-size:11px; }
     .detailCredit { margin-top:12px !important; font-size:9px !important; }
     .detailLinks { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .placeWriterLinks { display:flex; flex-wrap:wrap; gap:8px; }
+    .placeWriterLinks[hidden] { display:none !important; }
     .detailCard { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 21px; }
     .detailCard h3 { margin: 6px 0 9px; font: 600 24px var(--serif); }
     .detailCard p { color: var(--muted); font-size: 11px; line-height: 1.85; margin: 0; }
@@ -424,7 +426,7 @@
                 </div>
                 <p id="placeDetailRelation">Şairin nehirle kurduğu edebî bağ, mekânı şiirde tarih, insan ve kader üzerine düşünmenin merkezine taşır.</p>
                 <div class="detailLinks">
-                  <button class="textLink" id="openWriterProfileFromPlace" type="button">Yazar profilini aç ↗</button>
+                  <div class="placeWriterLinks" id="placeDetailWriterLinks" aria-label="Mekânla ilişkili yazar profilleri"></div>
                   <a class="textLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Kaynağı incele ↗</a>
                 </div>
                 <section class="placeGallery" id="placeDetailGallery" hidden aria-label="Mekânın tarihî ve güncel fotoğraf galerisi">
@@ -691,10 +693,22 @@
       return false;
     };
 
-    document.getElementById("openWriterProfileFromPlace").addEventListener("click", function () {
-      const id = this.dataset.writerId;
-      if (id) window.openWriterProfileById(id);
-    });
+    window.findWriterProfilesForAuthor = function (authorValue) {
+      const candidates = (authorValue || "")
+        .split(/\s*(?:,|;|\/|\||&|\bve\b)\s*/i)
+        .map(value => normalizeWriterName(value))
+        .filter(Boolean);
+      const found = [];
+      const seen = new Set();
+      for (const candidate of candidates) {
+        const match = findWriterProfileForAuthor(candidate);
+        if (match && !seen.has(match.id)) {
+          seen.add(match.id);
+          found.push(match);
+        }
+      }
+      return found;
+    };
 
     document.getElementById("modalMapBtn").addEventListener("click", function () {
       if (typeof window.focusWriterOnMap !== "function") {
@@ -1127,21 +1141,40 @@
     }
 
     function updatePlaceWriterLink(record) {
-      const writerLink = document.getElementById("openWriterProfileFromPlace");
-      if (!writerLink) return;
+      const writerLinks = document.getElementById("placeDetailWriterLinks");
+      if (!writerLinks) return;
+      writerLinks.replaceChildren();
+
       const author = (record?.author || "").trim();
-      const match = author && typeof window.findWriterProfileForAuthor === "function"
-        ? window.findWriterProfileForAuthor(author)
-        : null;
-      writerLink.hidden = !author;
-      writerLink.disabled = !match;
-      writerLink.dataset.writerId = match ? match.id : "";
-      writerLink.textContent = match
-        ? match.name + " · yazar profilini aç ↗"
-        : author ? author + " · yayımlanmış profil bulunamadı" : "Yazar bilgisi yok";
-      writerLink.title = match
-        ? "Bu yazarın yayımlanmış profilini aç"
-        : "Bu yazar için writer_profiles tablosunda yayımlanmış profil bulunmalı";
+      if (!author) {
+        writerLinks.hidden = true;
+        return;
+      }
+      writerLinks.hidden = false;
+
+      const matches = typeof window.findWriterProfilesForAuthor === "function"
+        ? window.findWriterProfilesForAuthor(author)
+        : (typeof window.findWriterProfileForAuthor === "function"
+            ? [window.findWriterProfileForAuthor(author)].filter(Boolean)
+            : []);
+
+      if (!matches.length) {
+        const note = document.createElement("span");
+        note.className = "textLink";
+        note.textContent = author + " · yayımlanmış profil bulunamadı";
+        note.title = "Bu yazar için writer_profiles tablosunda yayımlanmış profil bulunmalı";
+        writerLinks.append(note);
+        return;
+      }
+
+      matches.forEach(match => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "textLink";
+        button.textContent = match.name + " · yazar profilini aç ↗";
+        button.addEventListener("click", () => window.openWriterProfileById?.(match.id));
+        writerLinks.append(button);
+      });
     }
 
     window.refreshPlaceWriterLink = function () {
