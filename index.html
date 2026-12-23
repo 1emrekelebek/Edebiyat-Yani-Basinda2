@@ -1176,7 +1176,18 @@
         const caption = document.createElement("figcaption");
         caption.textContent = record.period
           ? "Dönem / görsel notu: " + record.period
-          : "Mekâna ait ek fotoğraf. Görselin tarihî niteliği kaynak üzerinden doğrulanmalıdır.";
+          : "Ek fotoğraf. Görselin tarihi ve mekânla ilişkisi kaynak üzerinden doğrulanmalıdır.";
+
+        if (record.source_title && record.source_url) {
+          const source = document.createElement("a");
+          source.href = record.source_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "Görsel / kayıt kaynağı: " + record.source_title;
+          source.style.display = "block";
+          source.style.marginTop = "5px";
+          caption.append(document.createElement("br"), source);
+        }
 
         figure.append(link, caption);
         grid.append(figure);
