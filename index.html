@@ -1239,7 +1239,7 @@
       mapStatus.textContent = "Yayınlanmış edebî kayıtlar yükleniyor…";
       const { data, error } = await db
         .from("literary_records")
-        .select("id,title,author,work_title,category,description,literary_text,place_name,district,latitude,longitude,source_title,source_url,image_url,gallery_urls,status")
+        .select("id,title,author,work_title,category,description,literary_text,place_name,district,latitude,longitude,period,source_title,source_url,image_url,gallery_urls,status")
         .eq("status", "published")
         .order("created_at", { ascending: true });
 
