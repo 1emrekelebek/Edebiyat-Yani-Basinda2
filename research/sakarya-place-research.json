@@ -12,14 +12,14 @@
   "records": [
     {
       "key": "meserret-oteli-adapazari",
-      "research_status": "editorial_review_and_photo_permission_required",
+      "research_status": "local_story_link_documented_location_approximate_photo_permission_required",
       "import_payload": {
         "title": "Eski Meserret Oteli – Adapazarı",
         "author": "Sait Faik Abasıyanık",
         "work_title": "Meserret Oteli",
         "category": "Edebî mekân · tarihî otel · kaybolmuş yapı",
-        "description": "Adapazarı'ndaki tarihî Meserret Oteli, 1933 tarihli Adapazarı anlatısında şehrin ana caddesi üzerindeki otel olarak geçer; 1932 tarihli Adapazarı şehir fotoğrafında da 'Messeret Hotel' adı görülebilir. Bu kaydın harita noktası, eski Gümrükönü ve merkezî cadde çevresinde yaklaşık tarihî referanstır; otelin kesin parseli/bina izi henüz doğrulanmamıştır. Sait Faik'in 'Meserret Oteli' öyküsünün mekânı konusunda kaynaklarda İstanbul'daki aynı adlı otelle ilişkilendiren farklı bir yorum da bulunduğundan, kayıt Adapazarı yerel tarihini ve Engin Yılmaz'ın Sakarya hikâyeleri tasnifini esas alır; bu kaynak ayrılığı ziyaretçiden saklanmamalıdır.",
-        "literary_text": "Engin Yılmaz'ın Sakarya ve çevresi hikâyeleri tasnifinde 'Meserret Oteli' Sakarya çevresini merkeze alan hikâyeler arasında değerlendirilir. Bu açıklama doğrudan öykü alıntısı değildir; özgün metin baskısı üzerinden ayrıca karşılaştırılmalıdır.",
+        "description": "Sakarya Üniversitesi Şehir Hafızası'nın Sait Faik Abasıyanık sayfasında “Meserret Oteli” öyküsünün metni, Semaver kitabından alıntı olarak yayımlanır. Metinde istasyona inen yolcuların Adapazarı'ndaki Meserret Oteli'ne gitmesi ve otelin kasabanın en güzel oteli olarak anlatılması yer alır. Nahit Sırrı Örik'in 1933 tarihli Adapazarı anlatısı ve 1932 şehir merkezi arşiv fotoğrafı da Adapazarı'nda yerel bir Meserret Oteli bulunduğunu destekler. Harita noktası eski Gümrükönü/ana cadde çevresinde yaklaşık tarihî referanstır; kesin parsel henüz doğrulanmamıştır. Bu kayıt, İstanbul'daki aynı adlı otelle karıştırılmamalıdır.",
+        "literary_text": "Meserret Oteli’ne mi?",
         "place_name": "Eski Meserret Oteli (yaklaşık tarihî konum)",
         "district": "Adapazarı",
         "latitude": 40.77691,
@@ -32,8 +32,8 @@
           "kaybolmuş yapı",
           "tarihî otel"
         ],
-        "source_title": "Engin Yılmaz, “Sakaryalı Sait Faik’in Sakarya (ve Çevresi) Hikâyeleri”, Türk Dili, 2001",
-        "source_url": "https://turkoloji.cu.edu.tr/YENI%20TURK%20EDEBIYATI/600_37_E_YILMAZ.pdf",
+        "source_title": "Sakarya Üniversitesi Şehir Hafızası, Edebiyatçılar – Sait Faik Abasıyanık / Meserret Oteli (Semaver)",
+        "source_url": "https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30080/162656/edebiyatcilar",
         "image_url": null,
         "gallery_urls": [],
         "status": "draft"
@@ -54,22 +54,22 @@
         ],
         "additional_sources": [
           {
+            "title": "Sakarya Üniversitesi Şehir Hafızası – Edebiyatçılar / Sait Faik Abasıyanık",
+            "url": "https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30080/162656/edebiyatcilar",
+            "supports": "Meserret Oteli öyküsünün Semaver kitabından metnini yayımlar; Adapazarı bağlamında anlatıyı doğrudan gösterir."
+          },
+          {
             "title": "Nahit Sırrı Örik, “Adapazarı'nda Bir Gece” (1933 tarihli gezi anlatısı; 1939 kitap yayını)",
             "url": "https://medyabar.com/makale/10037463/nahit-sirri-orik/adapazarinda-bir-gece",
-            "supports": "Adapazarı'ndaki Meserret Oteli'nin varlığını ve ana cadde çevresindeki konumunu anlatır."
+            "supports": "Adapazarı'nda tarihî Meserret Oteli'nin varlığını ve ana cadde çevresindeki konumunu anlatır."
           },
           {
             "title": "Sakarya Üniversitesi Şehir Hafızası – Dünden Bugüne Adapazarı",
             "url": "https://sehirhafizasi.sakarya.edu.tr/dunden-bugune-adapazari/",
             "supports": "Yerel arşiv görselleri ve Meserret Kıraathanesi/Oteli'nin şehir içindeki bağlamı."
-          },
-          {
-            "title": "Türkiye Turizm Ansiklopedisi – Meserret Oteli",
-            "url": "https://turkiyeturizmansiklopedisi.com/meserret-oteli",
-            "supports": "Aynı adlı İstanbul oteli yorumu; Adapazarı kaydıyla karışmaması için karşılaştırmalı not olarak tutulmalı."
           }
         ],
-        "photo_display_rule": "Arşiv fotoğrafı için izin gelene kadar fotoğraf alanı boş bırakılır; ziyaretçiye fotoğrafın henüz doğrulanmadığı açıkça gösterilir."
+        "photo_display_rule": "1932 tarihli şehir görüntüsü tarihî bağlam fotoğrafıdır; otelin tek başına cephe fotoğrafı olduğu iddia edilmemelidir. Yeniden yayın izni gelene kadar yalnızca kaynak bağlantısı gösterilir."
       }
     },
     {
