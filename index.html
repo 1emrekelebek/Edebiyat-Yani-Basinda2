@@ -97,7 +97,16 @@
     .placeDetailCard { position:relative; min-width:0; height:100%; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 14px 45px rgba(25,31,25,.22); }
     .detailClose { position:absolute; z-index:3; top:10px; right:10px; width:34px; height:34px; border:1px solid rgba(255,255,255,.8); border-radius:50%; background:rgba(255,255,255,.95); color:#263329; font-size:23px; line-height:1; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.12); }
     .detailHero { position:relative; height:205px; overflow:hidden; background:#e6e9e1; }
-    .detailHero img { display:block; width:100%; height:100%; object-fit:cover; }
+    .detailHero img { display:block; width:100%; height:100%; object-fit:contain; background:#e6e9e1; }
+    .placeGallery { margin-top:18px; padding-top:15px; border-top:1px solid var(--line); }
+    .placeGallery[hidden] { display:none !important; }
+    .placeGallery h4 { margin:0 0 10px; font:600 16px/1.3 var(--serif); }
+    .placeGalleryGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .placeGalleryFigure { min-width:0; margin:0; padding:8px; border:1px solid var(--line); border-radius:10px; background:#fbfaf7; }
+    .placeGalleryFigure a { display:block; }
+    .placeGalleryFigure img { display:block; width:100%; height:145px; object-fit:contain; background:#f0efe9; border-radius:6px; }
+    .placeGalleryFigure figcaption { margin-top:7px; color:var(--muted); font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+    @media(max-width:420px) { .placeGalleryGrid { grid-template-columns:1fr; } .placeGalleryFigure img { height:180px; } }
     .detailHero:after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(20,29,23,.55)); pointer-events:none; }
     .detailHeroLabel { position:absolute; z-index:1; left:17px; right:17px; bottom:13px; color:#fff; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
     .detailBody { padding:20px; }
@@ -380,6 +389,7 @@
                   <option value="50000">50 kilometre · Sakarya çevresi</option>
                 </select>
               </div>
+              <p class="adminHelp" style="margin:-5px 0 12px;">Seçtiğin mesafe içinde yer yoksa en yakın üç kayıtlı durağı yine gösteririz. Bu uzak duraklar bildirim göndermez; yalnızca keşif için listelenir.</p>
               <p class="nearbyStatus" id="nearbyStatus" role="status" aria-live="polite">Henüz konum paylaşılmadı.</p>
               <div class="nearbyResults" id="nearbyResults" aria-live="polite"></div>
               <button class="nearbyStop" id="nearbyStopBtn" type="button" hidden>Konum takibini durdur</button>
@@ -413,7 +423,10 @@
                   <button class="textLink" id="openWriterProfileFromPlace" type="button">Yazar profilini aç ↗</button>
                   <a class="textLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Kaynağı incele ↗</a>
                 </div>
-                
+                <section class="placeGallery" id="placeDetailGallery" hidden aria-label="Mekânın tarihî ve güncel fotoğraf galerisi">
+                  <h4>Fotoğraf arşivi</h4>
+                  <div class="placeGalleryGrid" id="placeDetailGalleryGrid"></div>
+                </section>
               </div>
             </article>
             </aside>
@@ -782,9 +795,10 @@
     const startBtn = $('nearbyStartBtn'), stopBtn = $('nearbyStopBtn');
     const status = $('nearbyStatus'), results = $('nearbyResults');
     const radiusSelect = $('nearbyRadiusSelect');
-    const RADIUS_STORAGE_KEY = 'edebiyatBildirimMesafesi';
+    const RADIUS_STORAGE_KEY = 'edebiyatBildirimMesafesi-v2';
     const allowedRadii = [250, 500, 1000, 2000, 5000, 10000, 15000, 20000, 30000, 50000];
-    let radiusMeters = Number(localStorage.getItem(RADIUS_STORAGE_KEY)) || 250;
+    // İlk kullanımda Adapazarı merkezindeki kayıtların Korucuk ve çevresinden de keşfedilebilmesi için 10 km seçilir.
+    let radiusMeters = Number(localStorage.getItem(RADIUS_STORAGE_KEY)) || 10000;
     if (!allowedRadii.includes(radiusMeters)) radiusMeters = 250;
     if (radiusSelect) radiusSelect.value = String(radiusMeters);
     const COOLDOWN_MS = 12 * 60 * 60 * 1000;
@@ -1111,20 +1125,67 @@
     function updatePlaceWriterLink(record) {
       const writerLink = document.getElementById("openWriterProfileFromPlace");
       if (!writerLink) return;
-      const match = typeof window.findWriterProfileForAuthor === "function"
-        ? window.findWriterProfileForAuthor(record?.author || "")
+      const author = (record?.author || "").trim();
+      const match = author && typeof window.findWriterProfileForAuthor === "function"
+        ? window.findWriterProfileForAuthor(author)
         : null;
-      writerLink.hidden = !match;
+      writerLink.hidden = !author;
+      writerLink.disabled = !match;
       writerLink.dataset.writerId = match ? match.id : "";
-      writerLink.textContent = match ? match.name + " · yazar profilini aç ↗" : "Yazar profili bulunamadı";
+      writerLink.textContent = match
+        ? match.name + " · yazar profilini aç ↗"
+        : author ? author + " · yayımlanmış profil bulunamadı" : "Yazar bilgisi yok";
+      writerLink.title = match
+        ? "Bu yazarın yayımlanmış profilini aç"
+        : "Bu yazar için writer_profiles tablosunda yayımlanmış profil bulunmalı";
     }
 
     window.refreshPlaceWriterLink = function () {
       if (activeDetailRecord) updatePlaceWriterLink(activeDetailRecord);
     };
 
+    function renderPlaceGallery(record) {
+      const section = document.getElementById("placeDetailGallery");
+      const grid = document.getElementById("placeDetailGalleryGrid");
+      if (!section || !grid) return;
+
+      grid.replaceChildren();
+      const mainImage = record.image_url || "";
+      const gallery = Array.isArray(record.gallery_urls) ? record.gallery_urls : [];
+      const urls = [...new Set(gallery.filter(url =>
+        typeof url === "string" && /^https?:\/\//i.test(url) && url !== mainImage
+      ))];
+
+      section.hidden = urls.length === 0;
+      urls.forEach((url, index) => {
+        const figure = document.createElement("figure");
+        figure.className = "placeGalleryFigure";
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", "Fotoğrafı yeni sekmede aç");
+
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = (record.place_name || record.title || "Edebî mekân") + " fotoğrafı " + (index + 1);
+        image.loading = "lazy";
+        link.append(image);
+
+        const caption = document.createElement("figcaption");
+        caption.textContent = record.period
+          ? "Dönem / görsel notu: " + record.period
+          : "Mekâna ait ek fotoğraf. Görselin tarihî niteliği kaynak üzerinden doğrulanmalıdır.";
+
+        figure.append(link, caption);
+        grid.append(figure);
+      });
+    }
+
     function openRecord(record) {
       activeDetailRecord = record;
+      renderPlaceGallery(record);
       detailPanel.hidden = false;
       if (activePlaceButton) activePlaceButton.classList.add("active");
       setText("placeDetailEyebrow", record.category || "Edebî mekân");
