@@ -277,6 +277,46 @@
           "rights_status": "Yayıncı/fotoğrafçı ve yeniden kullanım izni doğrulanmalı."
         }
       ]
+    },
+    {
+      "key": "faik-baysal-dogdugu-ev",
+      "titleForPreview": "Faik Baysal'ın doğduğu ev – Pamukosman Sokağı",
+      "payload": {
+        "title": "Faik Baysal'ın doğduğu evin yeri – Pamukosman Sokağı",
+        "author": "Faik Baysal",
+        "work_title": null,
+        "category": "Biyografik edebî mekân · yıkılmış ev · yaklaşık tarihî konum",
+        "description": "Faik Baysal, 1 Aralık 1922'de Adapazarı Tığcılar Mahallesi Pamukosman Sokağı'nda doğduğunu söylemiştir. Fahri Tuna'nın biyografik yazısı, doğduğu dede evinin bugün Baysal Apartmanı'nın bulunduğu yerde olduğunu ve Gümrükönü'nden Atatürk Bulvarı boyunca Yeni Camii yönüne giderken soldaki Pamukosman Sokağı üzerinde bulunduğunu aktarır. Bu nedenle işaret, Pamukosman Sokağı'nın bugünkü Pamuklar Sokak çevresinde yaklaşık tarihî referansıdır; eski evin kesin parseli ve güncel apartman eşleştirmesi yerinde/arşiv paftasıyla ayrıca doğrulanmalıdır. Fotoğraf kullanım hakkı doğrulanmış dönem görüntüsü henüz bulunmadığından görsel alanı boş bırakılmıştır.",
+        "literary_text": null,
+        "place_name": "Faik Baysal'ın doğduğu ev (Pamukosman Sokağı – yaklaşık tarihî konum)",
+        "district": "Tığcılar, Adapazarı",
+        "latitude": 40.7759,
+        "longitude": 30.4031,
+        "period": "1 Aralık 1922 doğum yeri; eski Pamukosman Sokağı'nın bugünkü karşılığı ve evin parseli yaklaşık olarak işaretlenmiştir.",
+        "tags": [
+          "Faik Baysal",
+          "Pamukosman Sokağı",
+          "Pamuklar Sokak",
+          "Tığcılar",
+          "Adapazarı",
+          "doğum yeri",
+          "yıkılmış yapı",
+          "biyografik mekân"
+        ],
+        "source_title": "Fahri Tuna, “Faik Baysal'ın Sarduvan Romanı 70 Yaşında”; Sakarya Büyükşehir Belediyesi, Gül Sancılı Adam, Faik Baysal kronolojisi",
+        "source_url": "https://www.tyb.org.tr/fahri-tuna-yazdi-faik-baysalin-sarduvan-romani-70-yasinda",
+        "image_url": null,
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Faik Baysal'ın doğum yeri ve dede evi konumu Fahri Tuna tarafından açıkça tarif edilir. Koordinat eski sokağın yaklaşık konumudur; kesin parsel/bina izi değildir.",
+      "historical_photo_candidates": [
+        {
+          "url": "https://sakarya.bel.tr/uploads/files/gulsanciliadam.pdf#page=115",
+          "description": "Sakarya Büyükşehir Belediyesi yayını Gül Sancılı Adam, Faik Baysal'ın kendi anlatısından Pamukosman Sokağı'nda doğduğunu aktarır.",
+          "rights_status": "Bu PDF'deki fotoğraf varsa ayrıca kontrol edilmeli; bu link yalnızca biyografik kaynak olarak kullanılır."
+        }
+      ]
     }
   ],
   "writers": [
