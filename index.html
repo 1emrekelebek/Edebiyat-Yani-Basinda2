@@ -762,13 +762,80 @@
     }
     async function loadPlaces() {
       const { data, error } = await db.from('literary_records')
-        .select('id,title,author,work_title,place_name,district,latitude,longitude,status')
+        .select('id,title,author,work_title,category,description,literary_text,place_name,district,latitude,longitude,status')
         .eq('status','published');
       if (error) throw error;
       records = (data || []).filter(r => r.latitude !== null && r.longitude !== null && r.latitude !== '' && r.longitude !== '' &&
         Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude)) &&
         Number(r.latitude) >= 39.5 && Number(r.latitude) <= 42 && Number(r.longitude) >= 29 && Number(r.longitude) <= 32);
     }
+    let pendingNotificationIds = new Set();
+
+    function getNotificationPlaceName(record) {
+      return record.place_name || record.title || 'Edebî mekân';
+    }
+
+    function getNotificationExcerpt(record) {
+      const text = (record.literary_text || record.description || '').replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      return text.length > 150 ? text.slice(0, 147).trimEnd() + '…' : text;
+    }
+
+    function buildNotificationBody(item) {
+      const record = item.record;
+      const authorWork = [record.author, record.work_title].filter(Boolean).join(' · ');
+      const excerpt = getNotificationExcerpt(record);
+      const parts = [
+        getNotificationPlaceName(record),
+        authorWork,
+        excerpt ? 'Edebî metin: ' + excerpt : 'Bu mekânın edebî hikâyesini haritada keşfet.',
+        Math.round(item.distance) + ' metre yakınında'
+      ].filter(Boolean);
+      const body = parts.join(' — ');
+      return body.length > 240 ? body.slice(0, 237).trimEnd() + '…' : body;
+    }
+
+    async function notifyNearbyPlaces(fresh) {
+      if (!fresh.length) return;
+
+      const ids = fresh.map(item => String(item.record.id));
+      const target = new URL(location.pathname, location.origin);
+      if (ids.length === 1) target.searchParams.set('mekan', ids[0]);
+      else target.searchParams.set('mekanlar', ids.join(','));
+
+      const single = fresh.length === 1;
+      const title = single
+        ? 'Yakınınızda bir edebiyat durağı var'
+        : 'Yakınınızda ' + fresh.length + ' edebiyat durağı var';
+      const body = single
+        ? buildNotificationBody(fresh[0])
+        : fresh.slice(0, 3).map(buildNotificationBody).join(' | ') +
+          (fresh.length > 3 ? ' | Diğer mekânlar da haritada.' : '');
+
+      const data = single
+        ? { recordId: ids[0], url: target.href }
+        : { recordIds: ids, url: target.href };
+
+      const options = {
+        body: body.length > 240 ? body.slice(0, 237).trimEnd() + '…' : body,
+        tag: single ? 'edebiyat-mekan-' + ids[0] : 'edebiyat-yakin-mekanlar',
+        renotify: false,
+        data
+      };
+
+      if (swRegistration && typeof swRegistration.showNotification === 'function') {
+        await swRegistration.showNotification(title, options);
+        return;
+      }
+
+      const notification = new Notification(title, options);
+      notification.onclick = () => {
+        notification.close();
+        try { window.focus(); } catch (_) {}
+        location.assign(target.href);
+      };
+    }
+
     function showNearby(position, sendNotifications=true) {
       lastPosition = position;
       const lat = position.coords.latitude, lon = position.coords.longitude;
@@ -777,32 +844,46 @@
       results.replaceChildren();
       if (!nearby.length) {
         results.textContent = radiusMeters < 1000
-          ? `Şu anda ${radiusMeters} metre içinde kayıtlı bir edebiyat mekânı bulunmuyor.`
-          : `Şu anda ${radiusMeters / 1000} kilometre içinde kayıtlı bir edebiyat mekânı bulunmuyor.`;
+          ? 'Şu anda ' + radiusMeters + ' metre içinde kayıtlı bir edebiyat mekânı bulunmuyor.'
+          : 'Şu anda ' + (radiusMeters / 1000) + ' kilometre içinde kayıtlı bir edebiyat mekânı bulunmuyor.';
         return;
       }
       nearby.forEach(({record,distance}) => {
         const item = document.createElement('div'); item.className = 'nearbyResult';
-        const title = document.createElement('strong'); title.textContent = record.place_name || record.title || 'Edebî mekân';
-        const detail = document.createElement('small'); detail.textContent = `${Math.round(distance)} m · ${[record.author,record.work_title].filter(Boolean).join(' · ') || 'Edebî kayıt'}`;
+        const title = document.createElement('strong'); title.textContent = getNotificationPlaceName(record);
+        const detail = document.createElement('small');
+        detail.textContent = Math.round(distance) + ' m · ' + [record.author,record.work_title].filter(Boolean).join(' · ') || 'Edebî kayıt';
         item.append(title,detail);
         item.addEventListener('click', () => window.focusLiteraryRecord?.(record.id));
         item.style.cursor = 'pointer'; results.append(item);
       });
+
+      const now = Date.now();
       const fresh = sendNotifications
-        ? nearby.filter(({record}) => Date.now() - (notified.get(String(record.id)) || 0) > COOLDOWN_MS)
+        ? nearby.filter(({record}) =>
+            now - (notified.get(String(record.id)) || 0) > COOLDOWN_MS &&
+            !pendingNotificationIds.has(String(record.id)))
         : [];
-      if (fresh.length && Notification.permission === 'granted') {
-        const ids = fresh.map(x => String(x.record.id));
-        fresh.forEach(({record}) => notified.set(String(record.id), Date.now()));
-        try { localStorage.setItem('edebiyatNotifiedAt', JSON.stringify(Object.fromEntries(notified))); } catch (_) {}
-        const title = fresh.length === 1 ? 'Yakınında bir edebiyat durağı var' : `Yakınında ${fresh.length} edebiyat durağı var`;
-        const body = fresh.length === 1 ? (fresh[0].record.place_name || fresh[0].record.title) : fresh.slice(0,3).map(x => x.record.place_name || x.record.title).join(', ');
-        const data = { recordIds: ids, url: location.origin + location.pathname + '?mekanlar=' + encodeURIComponent(ids.join(',')) };
-        if (swRegistration) swRegistration.showNotification(title, { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'edebiyat-yakindaki-mekanlar', renotify: false, data });
-        else new Notification(title, { body });
+
+      if (fresh.length && 'Notification' in window && Notification.permission === 'granted') {
+        fresh.forEach(({record}) => pendingNotificationIds.add(String(record.id)));
+        notifyNearbyPlaces(fresh)
+          .then(() => {
+            const sentAt = Date.now();
+            fresh.forEach(({record}) => notified.set(String(record.id), sentAt));
+            try {
+              localStorage.setItem('edebiyatNotifiedAt', JSON.stringify(Object.fromEntries(notified)));
+            } catch (_) {}
+          })
+          .catch(error => {
+            console.warn('Yakınlık bildirimi gösterilemedi:', error);
+          })
+          .finally(() => {
+            fresh.forEach(({record}) => pendingNotificationIds.delete(String(record.id)));
+          });
       }
     }
+
     async function startTracking() {
       if (!navigator.geolocation) return setStatus('Bu tarayıcı konum özelliğini desteklemiyor.', true);
       try {
@@ -849,8 +930,12 @@
       try {
         await registerWorker();
         const permission = await Notification.requestPermission();
-        if (permission === 'granted') setStatus('Bildirim izni verildi. Yakındaki mekân uyarıları sayfa açıkken çalışır. Tarayıcı kapalıyken uzaktan Web Push göndermek için sunucu anahtarları ve gönderim işlevi ayrıca yapılandırılmalıdır.');
-        else setStatus('Bildirim izni verilmedi. İstersen tarayıcı ayarlarından daha sonra açabilirsin.', true);
+        if (permission === 'granted') {
+          setStatus('Bildirim izni verildi. Yakınlık takibi başlatıldığında, sayfa açıkken sana edebî mekân bildirimleri gösterilecek.');
+          if (lastPosition && records.length) showNearby(lastPosition);
+        } else {
+          setStatus('Bildirim izni verilmedi. İstersen tarayıcı ayarlarından daha sonra açabilirsin.', true);
+        }
       } catch (error) { setStatus(error.message || 'Bildirim ayarlanamadı.', true); }
     });
     // Bildirim tıklamasıyla gelen mekân kimliğini haritaya aç.
