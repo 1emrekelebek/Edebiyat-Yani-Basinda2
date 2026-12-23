@@ -1213,19 +1213,7 @@
         const caption = document.createElement("figcaption");
         caption.textContent = record.period
           ? "Dönem / görsel notu: " + record.period
-          : "Ek fotoğraf. Görselin tarihi ve mekânla ilişkisi kaynak üzerinden doğrulanmalıdır.";
-
-        if (record.source_title && record.source_url) {
-          const source = document.createElement("a");
-          source.href = record.source_url;
-          source.target = "_blank";
-          source.rel = "noopener noreferrer";
-          source.textContent = "Görsel / kayıt kaynağı: " + record.source_title;
-          source.style.display = "block";
-          source.style.marginTop = "5px";
-          caption.append(document.createElement("br"), source);
-        }
-
+          : "Ek fotoğraf. Görselin tarihi ve mekânla ilişkisi ayrıca doğrulanmalıdır.";
         figure.append(link, caption);
         grid.append(figure);
       });
@@ -1260,17 +1248,28 @@
         if (imageCaption) {
           imageCaption.replaceChildren();
           imageCaption.hidden = false;
+
           const label = document.createElement("span");
           label.textContent = record.period
-            ? "Görsel dönemi: " + record.period + (record.source_title ? " · " : "")
-            : (record.source_title ? "Görsel kaynağı: " : "Görselin tarihi henüz doğrulanmadı.");
+            ? "Görsel / dönem notu: " + record.period
+            : "Görselin tarihi henüz doğrulanmadı.";
           imageCaption.append(label);
-          if (record.source_title && record.source_url) {
+
+          const description = record.description || "";
+          const creditMatch = description.match(/(?:Fotoğraf kredisi|Fotoğraf):\s*([^.]+)\.?/i);
+          const creditUrlMatch = description.match(/(?:dosya sayfası|dosya ve lisans|lisans ve dosya sayfası):\s*(https?:\/\/\S+)/i);
+
+          if (creditMatch) {
+            const credit = document.createElement("span");
+            credit.textContent = " Fotoğraf kredisi: " + creditMatch[1].trim();
+            imageCaption.append(credit);
+          }
+          if (creditUrlMatch) {
             const link = document.createElement("a");
-            link.href = record.source_url;
+            link.href = creditUrlMatch[1].replace(/[),.;]+$/,"");
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            link.textContent = record.source_title;
+            link.textContent = " Fotoğraf lisansı ve dosya sayfası ↗";
             imageCaption.append(link);
           }
         }
