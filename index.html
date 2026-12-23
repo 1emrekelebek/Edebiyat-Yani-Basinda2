@@ -373,6 +373,11 @@
                   <option value="1000">1 kilometre</option>
                   <option value="2000">2 kilometre</option>
                   <option value="5000">5 kilometre</option>
+                  <option value="10000">10 kilometre</option>
+                  <option value="15000">15 kilometre</option>
+                  <option value="20000">20 kilometre</option>
+                  <option value="30000">30 kilometre</option>
+                  <option value="50000">50 kilometre · Sakarya çevresi</option>
                 </select>
               </div>
               <p class="nearbyStatus" id="nearbyStatus" role="status" aria-live="polite">Henüz konum paylaşılmadı.</p>
@@ -405,7 +410,7 @@
                 </div>
                 <p id="placeDetailRelation">Şairin nehirle kurduğu edebî bağ, mekânı şiirde tarih, insan ve kader üzerine düşünmenin merkezine taşır.</p>
                 <div class="detailLinks">
-                  <button class="textLink" id="openNecip" type="button">Yazar profilini aç ↗</button>
+                  <button class="textLink" id="openWriterProfileFromPlace" type="button">Yazar profilini aç ↗</button>
                   <a class="textLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Kaynağı incele ↗</a>
                 </div>
                 
@@ -520,7 +525,7 @@
       });
     }
     async function loadWriterProfiles() {
-      try { const {data,error}=await window.supabaseClient.from("writer_profiles").select("*").eq("status","published").order("name"); if(error) throw error; renderWriterProfiles(data||[]); }
+      try { const {data,error}=await window.supabaseClient.from("writer_profiles").select("*").eq("status","published").order("name"); if(error) throw error; renderWriterProfiles(data||[]); if (typeof window.refreshPlaceWriterLink === "function") window.refreshPlaceWriterLink(); }
       catch(error) { writerGrid.replaceChildren(); const p=document.createElement("p");p.className="writerFootnote";p.textContent="Yazar profilleri şu anda yüklenemedi. Yönetici panelinden veya veritabanı bağlantısından kontrol edin.";writerGrid.append(p);console.error("Yazar profilleri:",error); }
     }
 
@@ -624,10 +629,54 @@
       writerModal.classList.add("open");
     }
 
-    document.getElementById("openNecip").addEventListener("click", function () {
-      const match = Object.entries(writers).find(([, writer]) => writer.isNecip);
-      if (match) openWriter(match[0]);
-      else showToast("Necip Fazıl profili henüz yüklenemedi.");
+    function normalizeWriterName(value) {
+      return (value || "")
+        .toLocaleLowerCase("tr")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+    }
+
+    function findWriterProfileForAuthor(authorValue) {
+      const candidates = (authorValue || "")
+        .split(/\s*(?:,|;|\/|\||&|\bve\b)\s*/i)
+        .map(value => normalizeWriterName(value))
+        .filter(Boolean);
+
+      for (const candidate of candidates) {
+        const candidateParts = candidate.split(/\s+/).filter(Boolean);
+        if (!candidateParts.length) continue;
+
+        for (const [id, writer] of Object.entries(writers)) {
+          const profile = normalizeWriterName(writer.title);
+          const profileParts = profile.split(/\s+/).filter(Boolean);
+          const exactOrContained = profile === candidate ||
+            profile.includes(candidate) || candidate.includes(profile);
+          const allCandidatePartsMatch = candidateParts.length >= 2 &&
+            candidateParts.every(part => profileParts.includes(part));
+
+          if (exactOrContained || allCandidatePartsMatch) {
+            return { id, name: writer.title };
+          }
+        }
+      }
+      return null;
+    }
+
+    window.findWriterProfileForAuthor = findWriterProfileForAuthor;
+    window.openWriterProfileById = function (id) {
+      if (writers[id]) {
+        openWriter(id);
+        return true;
+      }
+      showToast("Bu yazarın yayımlanmış profili henüz bulunamadı.");
+      return false;
+    };
+
+    document.getElementById("openWriterProfileFromPlace").addEventListener("click", function () {
+      const id = this.dataset.writerId;
+      if (id) window.openWriterProfileById(id);
     });
 
     document.getElementById("modalMapBtn").addEventListener("click", function () {
@@ -734,7 +783,7 @@
     const status = $('nearbyStatus'), results = $('nearbyResults');
     const radiusSelect = $('nearbyRadiusSelect');
     const RADIUS_STORAGE_KEY = 'edebiyatBildirimMesafesi';
-    const allowedRadii = [250, 500, 1000, 2000, 5000];
+    const allowedRadii = [250, 500, 1000, 2000, 5000, 10000, 15000, 20000, 30000, 50000];
     let radiusMeters = Number(localStorage.getItem(RADIUS_STORAGE_KEY)) || 250;
     if (!allowedRadii.includes(radiusMeters)) radiusMeters = 250;
     if (radiusSelect) radiusSelect.value = String(radiusMeters);
@@ -836,28 +885,72 @@
       };
     }
 
+    function formatDistance(distance) {
+      if (distance < 1000) return Math.round(distance) + ' metre';
+      return (distance / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' km';
+    }
+
+    function renderNearbyResult(item) {
+      const { record, distance } = item;
+      const row = document.createElement('div');
+      row.className = 'nearbyResult';
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.style.cursor = 'pointer';
+
+      const title = document.createElement('strong');
+      title.textContent = getNotificationPlaceName(record);
+
+      const context = [record.author, record.work_title].filter(Boolean).join(' · ');
+      const detail = document.createElement('small');
+      detail.textContent = formatDistance(distance) + (context ? ' · ' + context : '');
+
+      row.append(title, detail);
+      const open = () => {
+        if (typeof window.focusLiteraryRecord === 'function') {
+          window.focusLiteraryRecord(record.id);
+          document.getElementById('harita').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      });
+      results.append(row);
+    }
+
     function showNearby(position, sendNotifications=true) {
       lastPosition = position;
       const lat = position.coords.latitude, lon = position.coords.longitude;
-      const nearby = records.map(record => ({ record, distance: distanceMeters(lat, lon, Number(record.latitude), Number(record.longitude)) }))
-        .filter(item => item.distance <= radiusMeters).sort((a,b) => a.distance-b.distance);
+      const allDistances = records
+        .map(record => ({
+          record,
+          distance: distanceMeters(lat, lon, Number(record.latitude), Number(record.longitude))
+        }))
+        .sort((a, b) => a.distance - b.distance);
+
+      const nearby = allDistances.filter(item => item.distance <= radiusMeters);
       results.replaceChildren();
-      if (!nearby.length) {
-        results.textContent = radiusMeters < 1000
-          ? 'Şu anda ' + radiusMeters + ' metre içinde kayıtlı bir edebiyat mekânı bulunmuyor.'
-          : 'Şu anda ' + (radiusMeters / 1000) + ' kilometre içinde kayıtlı bir edebiyat mekânı bulunmuyor.';
+
+      if (nearby.length) {
+        nearby.forEach(renderNearbyResult);
+      } else if (allDistances.length) {
+        const message = document.createElement('p');
+        message.className = 'nearbyStatus';
+        message.textContent = 'Seçtiğin ' + formatDistance(radiusMeters) +
+          ' sınırı içinde kayıtlı bir mekân yok. Sakarya’daki en yakın edebiyat durakları:';
+        results.append(message);
+        allDistances.slice(0, 3).forEach(renderNearbyResult);
+      } else {
+        results.textContent = 'Geçerli koordinata sahip yayımlanmış bir edebiyat mekânı bulunamadı. Haritayı serbestçe inceleyebilirsin.';
         return;
       }
-      nearby.forEach(({record,distance}) => {
-        const item = document.createElement('div'); item.className = 'nearbyResult';
-        const title = document.createElement('strong'); title.textContent = getNotificationPlaceName(record);
-        const detail = document.createElement('small');
-        detail.textContent = Math.round(distance) + ' m · ' + [record.author,record.work_title].filter(Boolean).join(' · ') || 'Edebî kayıt';
-        item.append(title,detail);
-        item.addEventListener('click', () => window.focusLiteraryRecord?.(record.id));
-        item.style.cursor = 'pointer'; results.append(item);
-      });
 
+      // Bildirim yalnızca kullanıcının seçtiği gerçek yakınlık sınırının içindeki
+      // mekânlar için gönderilir. Uzaklıktaki öneriler sadece keşif listesidir.
       const now = Date.now();
       const fresh = sendNotifications
         ? nearby.filter(({record}) =>
@@ -1001,6 +1094,7 @@
     const placeList = document.getElementById("placeList");
     const placeListEmpty = document.getElementById("placeListEmpty");
     let activePlaceButton = null;
+    let activeDetailRecord = null;
     const markers = [];
     const validCoordinate = (r) =>
       r.latitude !== null && r.latitude !== undefined && r.latitude !== "" &&
@@ -1014,7 +1108,23 @@
       document.getElementById(id).textContent = value || fallback;
     }
 
+    function updatePlaceWriterLink(record) {
+      const writerLink = document.getElementById("openWriterProfileFromPlace");
+      if (!writerLink) return;
+      const match = typeof window.findWriterProfileForAuthor === "function"
+        ? window.findWriterProfileForAuthor(record?.author || "")
+        : null;
+      writerLink.hidden = !match;
+      writerLink.dataset.writerId = match ? match.id : "";
+      writerLink.textContent = match ? match.name + " · yazar profilini aç ↗" : "Yazar profili bulunamadı";
+    }
+
+    window.refreshPlaceWriterLink = function () {
+      if (activeDetailRecord) updatePlaceWriterLink(activeDetailRecord);
+    };
+
     function openRecord(record) {
+      activeDetailRecord = record;
       detailPanel.hidden = false;
       if (activePlaceButton) activePlaceButton.classList.add("active");
       setText("placeDetailEyebrow", record.category || "Edebî mekân");
@@ -1036,8 +1146,7 @@
         image.style.display = "none";
       }
 
-      const writerLink = document.getElementById("openNecip");
-      if (writerLink) writerLink.hidden = !(record.author || "").toLocaleLowerCase("tr").includes("necip fazıl");
+      updatePlaceWriterLink(record);
       const source = document.querySelector("#placeDetail .detailLinks a");
       if (source) {
         if (record.source_url) {
