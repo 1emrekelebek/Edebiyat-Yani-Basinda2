@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "project": "Edebiyat Yanı Başında",
+  "description": "Bu paket yalnızca araştırma aşamasındaki kayıtları Supabase'e TASLAK olarak eklemek içindir. Hiçbir mevcut kayıt güncellenmez veya silinmez. Yinelenen başlıklar atlanır.",
+  "records": [
+    {
+      "payload": {
+        "title": "Uzun Çarşı – Tarihî Adapazarı ticaret aksı",
+        "author": null,
+        "work_title": null,
+        "category": "Tarihî şehir dokusu · çarşı",
+        "description": "Uzun Çarşı, Adapazarı'nın tarihî ticaret merkezinin parçasıdır. Sakarya Üniversitesi Şehir Hafızası'nda yayımlanan 13 Şubat 1926 tarihli kartpostal, Gümrükönü, Hanaltı girişi, Ankara Caddesi başlangıcı, Uzun Çarşı girişi ve Orhan Camii'ne bakan çarşı yüzünü birlikte tarif eder. Bu kayıt doğrudan bir edebî eser bağlantısı iddia etmez; edebî durakların yer aldığı tarihî kent dokusunu tamamlayan bir kültür durağıdır. Kapak fotoğrafı 9 Mayıs 2025 tarihli güncel görünümdür; tarihî fotoğraf değildir.",
+        "literary_text": null,
+        "place_name": "Uzun Çarşı",
+        "district": "Adapazarı",
+        "latitude": 40.779804,
+        "longitude": 30.401484,
+        "period": "1926 tarihli kartpostal kaydı; kapak fotoğrafı 9 Mayıs 2025 tarihli güncel görünümdür.",
+        "tags": [
+          "Uzun Çarşı",
+          "Adapazarı",
+          "tarihî çarşı",
+          "şehir hafızası"
+        ],
+        "source_title": "Sakarya Şehir Hafızası – Uzun Çarşı Galerisi; güncel fotoğraf: Satirdan kahraman, Wikimedia Commons, CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Adapazar%C4%B1_Uzun_%C3%87ar%C5%9F%C4%B1_-_2025_02.jpg",
+        "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Adapazar%C4%B1_Uzun_%C3%87ar%C5%9F%C4%B1_-_2025_02.jpg?width=1200",
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Güncel fotoğraf serbest lisanslıdır; açıklamada fotoğrafın tarihî olmadığı mutlaka korunmalı. 1926 kartpostalının yeniden yayımlama izni ayrıca araştırılıyor.",
+      "archive_source": "https://sehirhafizasi.sakarya.edu.tr/uzun-carsi-galerisi/"
+    },
+    {
+      "payload": {
+        "title": "Beşköprü (Justinianus Köprüsü)",
+        "author": null,
+        "work_title": null,
+        "category": "Tarihî yapı · Bizans köprüsü",
+        "description": "Beşköprü, Serdivan'da bulunan 12 kemerli tarihî taş köprüdür. Sakarya Büyükşehir Belediyesi yayını köprünün Justinianus döneminde 558–560 yıllarında inşa edildiğini ve Sultan II. Abdülhamid fotoğraf albümündeki 1903 tarihli görüntüde harabe hâlinin belgelendiğini belirtir. Bu kayıt tarihî miras durağıdır; belirli bir edebî eserde geçtiği iddiası eklenmemiştir. Kapak fotoğrafı 7 Haziran 2014 tarihli güncel görünümdür; 1903 arşiv fotoğrafı değildir.",
+        "literary_text": null,
+        "place_name": "Beşköprü (Justinianus Köprüsü)",
+        "district": "Serdivan",
+        "latitude": 40.737343,
+        "longitude": 30.372678,
+        "period": "Bizans dönemi, MS 558–560; 1903 tarihli arşiv görüntüsü belediye yayınının 29. sayfasında. Kapak fotoğrafı 2014 güncel görünümüdür.",
+        "tags": [
+          "Beşköprü",
+          "Justinianus Köprüsü",
+          "Serdivan",
+          "Bizans",
+          "tarihî köprü"
+        ],
+        "source_title": "Sakarya Büyükşehir Belediyesi, Tüm Renkleriyle Sakarya, s.14–17 ve 29; güncel fotoğraf: Acar54, Wikimedia Commons, CC BY-SA 3.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Sangarius_Bridge,_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG",
+        "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sangarius_Bridge%2C_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG?width=1200",
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Köprünün kendi yapısına ait koordinat. 1903 tarihli tarihî fotoğrafın yeniden kullanım izni doğrulanırsa galeriye eklenecek.",
+      "archive_source": "https://sakarya.bel.tr/uploads/files/Sakarya.pdf#page=29"
+    },
+    {
+      "payload": {
+        "title": "Dokurcun çevresi – Sait Faik'in Orman ve Ev öykü coğrafyası",
+        "author": "Sait Faik Abasıyanık",
+        "work_title": "Orman ve Ev",
+        "category": "Edebî coğrafya · yaklaşık yerleşim referansı",
+        "description": "Engin Yılmaz'ın Sakarya hikâyeleri incelemesi, 'Orman ve Ev' öyküsünü Dokurcun çevresindeki dere, orman ve ev anlatısıyla ilişkilendirir. Öyküdeki evin ve orman alanının kesin koordinatı belirlenmiş değildir. Harita işareti yalnızca Dokurcun yerleşim alanını yaklaşık referans olarak gösterir; ziyaretçiye öykünün tam geçtiği ev veya orman noktası gibi sunulmamalıdır.",
+        "literary_text": "Bu kayıt özgün öyküden doğrudan alıntı içermez; edebî mekân bağı akademik ikincil kaynak üzerinden özetlenmiştir.",
+        "place_name": "Dokurcun (öykü coğrafyası – yaklaşık yerleşim referansı)",
+        "district": "Akyazı",
+        "latitude": 40.5732,
+        "longitude": 30.86784,
+        "period": "Öykünün anlatı dünyası; kesin tarihî ev/orman konumu araştırılıyor.",
+        "tags": [
+          "Sait Faik",
+          "Orman ve Ev",
+          "Dokurcun",
+          "Akyazı",
+          "edebî coğrafya"
+        ],
+        "source_title": "Engin Yılmaz, “Sakaryalı Sait Faik’in Sakarya (ve Çevresi) Hikâyeleri”, Türk Dili, 2001",
+        "source_url": "https://turkoloji.cu.edu.tr/YENI%20TURK%20EDEBIYATI/600_37_E_YILMAZ.pdf",
+        "image_url": null,
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Koordinat yalnızca yerleşim merkezi için yaklaşık referanstır. Eski ev/orman fotoğrafı doğrulanana kadar görsel alanı boş kalır."
+    },
+    {
+      "payload": {
+        "title": "Karapürçek – Sait Faik'in öykü coğrafyası",
+        "author": "Sait Faik Abasıyanık",
+        "work_title": "Karapürçek",
+        "category": "Edebî coğrafya · ilçe referansı",
+        "description": "Engin Yılmaz'ın Sakarya hikâyeleri tasnifinde 'Karapürçek' adlı öykü, Sait Faik'in Sakarya ve çevresiyle ilişkili hikâyeleri arasında anılır. Öyküdeki belirli bir sokak, ev veya sahnenin koordinatı henüz doğrulanmadığından harita noktası yalnızca Karapürçek yerleşim merkezini temsil eder.",
+        "literary_text": "Bu kayıt özgün öyküden doğrudan alıntı içermez; edebî bağlantı akademik ikincil kaynakla gösterilir.",
+        "place_name": "Karapürçek (öykü coğrafyası – ilçe merkezi referansı)",
+        "district": "Karapürçek",
+        "latitude": 40.641948,
+        "longitude": 30.537761,
+        "period": "Öykü coğrafyası; kesin sahne konumu henüz belirlenmedi.",
+        "tags": [
+          "Sait Faik",
+          "Karapürçek",
+          "Sakarya",
+          "edebî coğrafya"
+        ],
+        "source_title": "Engin Yılmaz, “Sakaryalı Sait Faik’in Sakarya (ve Çevresi) Hikâyeleri”, Türk Dili, 2001",
+        "source_url": "https://turkoloji.cu.edu.tr/YENI%20TURK%20EDEBIYATI/600_37_E_YILMAZ.pdf",
+        "image_url": null,
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Tam sahne koordinatı ve döneme ait fotoğraf henüz doğrulanmadı. Harita açıklaması yaklaşık konum olduğunu belirtir."
+    },
+    {
+      "payload": {
+        "title": "Geyve İstasyonu – 1935 tarihli görünüm",
+        "author": null,
+        "work_title": null,
+        "category": "Tarihî ulaşım yapısı · demiryolu",
+        "description": "Geyve İstasyonu için 1935 tarihli bir fotoğraf kaynağı bulunmuştur. Bu kayıt şimdilik tarihî ulaşım durağı olarak değerlendirilir. Sait Faik'in 'Üçüncü Mevki' öyküsüyle veya belirli bir tren sahnesiyle bağlantısı, özgün metin ve güzergâh kaynakları üzerinden doğrulanmadan yazara/esere bağlanmamalıdır.",
+        "literary_text": null,
+        "place_name": "Geyve İstasyonu (tarihî konum)",
+        "district": "Geyve",
+        "latitude": null,
+        "longitude": null,
+        "period": "1935 fotoğrafı; koordinat ve fotoğraf kullanım hakkı ayrıca doğrulanmalı.",
+        "tags": [
+          "Geyve",
+          "istasyon",
+          "demiryolu",
+          "tarihî fotoğraf"
+        ],
+        "source_title": "Geyve.com, “Geyve Tren İstasyonu 1935”",
+        "source_url": "https://www.geyve.com/geyve-tren-istasyonu-1935/5529/",
+        "image_url": null,
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "notes": "Koordinat ve görüntü kullanım hakkı doğrulanana kadar haritada görünmemeli; kayıt taslak olarak kalır."
+    }
+  ],
+  "writers": [
+    {
+      "payload": {
+        "name": "Sait Faik Abasıyanık",
+        "profession": "Hikâyeci, yazar",
+        "years": "1906–1954",
+        "bio": "18 Kasım 1906'da Adapazarı'nda doğan Sait Faik Abasıyanık, modern Türk hikâyeciliğinin önemli isimlerindendir. İlköğrenimine Adapazarı'nda başlamış, Adapazarı İdadisi'nde eğitim görmüş; ailesiyle 1924'te İstanbul'a taşınmıştır.",
+        "sakarya_relation": "Adapazarı'nda doğmuş, çocukluk ve ilk eğitim yıllarını şehirde geçirmiştir. Sakarya ve çevresini konu alan hikâyeleri ayrıca edebî coğrafya araştırmasına konu olmuştur.",
+        "photo_url": null,
+        "source_title": "Atatürk Ansiklopedisi, “Sait Faik Abasıyanık (1906–1954)”",
+        "source_url": "https://www.ataturkansiklopedisi.gov.tr/detay/206/Sait-Faik-Abas%C4%B1yan%C4%B1k-%281906-1954%29-",
+        "status": "draft"
+      },
+      "notes": "Fotoğraf kullanım hakkı açıkça belirlenmiş bir portre bulunana kadar photo_url boş bırakılır."
+    },
+    {
+      "payload": {
+        "name": "Faik Baysal",
+        "profession": "Yazar, şair, mütercim",
+        "years": "1922–2002",
+        "bio": "1922'de Adapazarı'nın Tığcılar Mahallesi'nde doğan Faik Baysal, çocukluk yıllarını Adapazarı sokaklarında geçirmiştir. 1943'te yayımlanan Sarduvan romanı ve diğer eserleriyle tanınır.",
+        "sakarya_relation": "Adapazarı Tığcılar Mahallesi'nde doğmuştur; çocukluk yılları şehrin sokaklarında geçmiştir.",
+        "photo_url": null,
+        "source_title": "Sakarya Üniversitesi Şehir Hafızası, “Edebiyatçılar – Faik Baysal”",
+        "source_url": "https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30080/162656/edebiyatcilar",
+        "status": "draft"
+      },
+      "notes": "Tığcılar doğum mahallesi olarak doğrulanmıştır; kesin ev koordinatı mevcut değildir."
+    }
+  ],
+  "existing_record_review": [
+    {
+      "match_title_contains": "Meserret Oteli",
+      "action": "manual_review_existing_record",
+      "proposed_payload": {
+        "title": "Meserret Oteli – Adapazarı (tarihî konum)",
+        "author": "Sait Faik Abasıyanık",
+        "work_title": "Meserret Oteli",
+        "category": "Edebî mekân · kaybolmuş tarihî otel",
+        "description": "Adapazarı'ndaki tarihî Meserret Oteli, 1933 tarihli Adapazarı anlatısında şehrin ana caddesindeki otel olarak tarif edilir. Sakarya Üniversitesi Şehir Hafızası, Meserret Kıraathanesi ve otelini Halkevi'nin solunda konumlandıran yerel arşiv açıklaması yayımlar. Bu nedenle harita noktası eski Gümrükönü/ana cadde çevresinde yaklaşık tarihî referans olarak işaretlenmelidir; kesin parsel henüz doğrulanmamıştır. Bu yerel Meserret Oteli, İstanbul'daki aynı adlı otelle karıştırılmamalıdır. Sait Faik'in öyküsünün mekânı konusunda farklı ikincil kaynak yorumları bulunduğundan, proje araştırma notlarında bu kaynak ayrılığı ayrıca belirtilmelidir.",
+        "place_name": "Eski Meserret Oteli (yaklaşık tarihî konum)",
+        "district": "Adapazarı",
+        "latitude": 40.77691,
+        "longitude": 30.40107,
+        "period": "1932 tarihli Adapazarı şehir fotoğrafı ve 1933 tarihli gezi anlatısı; konum yaklaşık.",
+        "source_title": "Sakarya Üniversitesi Şehir Hafızası – Dünden Bugüne Adapazarı; Nahit Sırrı Örik, “Adapazarı'nda Bir Gece”",
+        "source_url": "https://sehirhafizasi.sakarya.edu.tr/dunden-bugune-adapazari/",
+        "image_url": null,
+        "gallery_urls": [],
+        "status": "draft"
+      },
+      "photo_candidate": {
+        "url": "https://sehirhafizasi.sakarya.edu.tr/wp-content/uploads/2024/04/129-768x569.jpg",
+        "description": "Halkevi görüntüsü ve Meserret Kıraathanesi/otelinin Halkevi'nin solunda bulunduğuna ilişkin arşiv açıklaması. Otelin tek başına cephe fotoğrafı olarak sunulmamalıdır.",
+        "rights_status": "Yeniden yayın izni doğrulanmalı."
+      },
+      "other_sources": [
+        "https://medyabar.com/makale/10037463/nahit-sirri-orik/adapazarinda-bir-gece",
+        "https://turkiyeturizmansiklopedisi.com/meserret-oteli"
+      ],
+      "import_policy": "Mevcut Meserret Oteli kaydı varsa yinelenen kayıt oluşturmayın. Yönetici mevcut kaydı elle inceleyip bu öneriyle güncellemeyi ayrıca onaylamalıdır."
+    }
+  ]
+}
