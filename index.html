@@ -109,6 +109,8 @@
     @media(max-width:420px) { .placeGalleryGrid { grid-template-columns:1fr; } .placeGalleryFigure img { height:180px; } }
     .detailHero:after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(20,29,23,.55)); pointer-events:none; }
     .detailHeroLabel { position:absolute; z-index:1; left:17px; right:17px; bottom:13px; color:#fff; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .placeHeroCaption { margin:0 !important; padding:8px 20px 0; color:var(--muted); font-size:10px !important; line-height:1.5 !important; }
+    .placeHeroCaption a { color:var(--accent-dark); text-decoration:underline; text-underline-offset:2px; }
     .detailBody { padding:20px; }
     .detailBody h3 { margin:6px 0 10px; font:600 25px/1.15 var(--serif); }
     .detailBody p { margin:0 0 12px; color:var(--muted); font-size:11px; line-height:1.85; }
@@ -409,6 +411,7 @@
                 <img id="placeDetailImage" src="https://commons.wikimedia.org/wiki/Special:FilePath/TR_Sakarya_asv2021-10_img28_Sakarya_River.jpg?width=900" alt="Sakarya Nehri manzarası" loading="lazy" onerror="this.style.display='none';">
                 <div class="detailHeroLabel" id="placeDetailHeroLabel">Edebî mekân</div>
               </div>
+              <p class="placeHeroCaption" id="placeDetailImageCaption" hidden></p>
               <div class="detailBody">
                 <div class="eyebrow" id="placeDetailEyebrow">İşaretli mekân · 01</div>
                 <h3 id="placeDetailTitle">Sakarya Nehri</h3>
@@ -417,6 +420,7 @@
                   <div><span>Yazar</span><strong id="placeDetailAuthor">Necip Fazıl Kısakürek</strong></div>
                   <div><span>Eser</span><strong id="placeDetailWork">Sakarya Türküsü</strong></div>
                   <div><span>Konum</span><strong id="placeDetailLocation">Sakarya Nehri · Temsili referans</strong></div>
+                  <div id="placeDetailPeriodWrap" hidden><span>Dönem / tarihî durum</span><strong id="placeDetailPeriod"></strong></div>
                 </div>
                 <p id="placeDetailRelation">Şairin nehirle kurduğu edebî bağ, mekânı şiirde tarih, insan ve kader üzerine düşünmenin merkezine taşır.</p>
                 <div class="detailLinks">
@@ -1206,16 +1210,44 @@
       setText("placeDetailAuthor", record.author, "Belirtilmemiş");
       setText("placeDetailWork", record.work_title, "Belirtilmemiş");
       setText("placeDetailLocation", [record.place_name, record.district].filter(Boolean).join(" · "), "Konum belirtilmemiş");
+      const periodWrap = document.getElementById("placeDetailPeriodWrap");
+      const periodText = document.getElementById("placeDetailPeriod");
+      if (periodWrap && periodText) {
+        periodText.textContent = record.period || "";
+        periodWrap.hidden = !record.period;
+      }
       setText("placeDetailRelation", record.literary_text, "Bu kayıt için edebî metin veya alıntı eklenmemiş.");
 
       const image = document.getElementById("placeDetailImage");
+      const imageCaption = document.getElementById("placeDetailImageCaption");
       if (record.image_url) {
         image.src = record.image_url;
         image.alt = record.place_name || record.title || "Edebî mekân görseli";
         image.style.display = "";
+        if (imageCaption) {
+          imageCaption.replaceChildren();
+          imageCaption.hidden = false;
+          const label = document.createElement("span");
+          label.textContent = record.period
+            ? "Görsel dönemi: " + record.period + (record.source_title ? " · " : "")
+            : (record.source_title ? "Görsel kaynağı: " : "Görselin tarihi henüz doğrulanmadı.");
+          imageCaption.append(label);
+          if (record.source_title && record.source_url) {
+            const link = document.createElement("a");
+            link.href = record.source_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = record.source_title;
+            imageCaption.append(link);
+          }
+        }
       } else {
         image.removeAttribute("src");
         image.style.display = "none";
+        if (imageCaption) {
+          imageCaption.hidden = true;
+          imageCaption.replaceChildren();
+        }
       }
 
       updatePlaceWriterLink(record);
