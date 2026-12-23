@@ -102,13 +102,13 @@
         "author": "Cemal Karaağaç; Sait Faik Abasıyanık",
         "work_title": "Güz Faytonları; Üçüncü Mevki",
         "category": "Edebî mekân · Bizans dönemi tarihî köprü",
-        "description": "Beşköprü (Justinianus Köprüsü), Serdivan'daki tarihî taş köprüdür. İki ayrı edebî bağlantısı vardır: Cemal Karaağaç'ın Güz Faytonları şiirinde Beşköprü dolayları anılır; Sait Faik'in Üçüncü Mevki öyküsünde de Beşköprü betimlenir. Sakarya Büyükşehir Belediyesi yayını köprüyü Justinianus dönemiyle ilişkilendirir ve 1901 tarihli Sultan II. Abdülhamid fotoğraf albümündeki harabe görünümünü yayımlar. Kapak fotoğrafı 7 Haziran 2014 tarihli güncel köprü fotoğrafıdır; 1903 arşiv fotoğrafı değildir. Güncel fotoğraf kredisi: Acar54, Wikimedia Commons, CC BY-SA 3.0; dosya ve lisans: https://commons.wikimedia.org/wiki/File:Sangarius_Bridge,_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG. Sait Faik bağlantısı için ayrıca https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30080/162656/edebiyatcilar adresindeki Şehir Hafızası kaydı incelenebilir.",
-        "literary_text": "Cemal Karaağaç, Güz Faytonları: “Sonra savruluşum gelir aklıma Beşköprü dolaylarında bir efsane.” Sait Faik Abasıyanık, Üçüncü Mevki: “Bu köprüye Beşköprü derlerdi. Beş tane büyük gözü vardı.”",
+        "description": "Beşköprü (Justinianus Köprüsü), Serdivan'daki tarihî taş köprüdür. İki ayrı edebî bağlantısı vardır: Cemal Karaağaç'ın Güz Faytonları şiirinde Beşköprü dolayları anılır; Sait Faik'in Üçüncü Mevki öyküsünde köprü beş gözlü yapısıyla doğrudan betimlenir. Sakarya Büyükşehir Belediyesi yayını köprüyü Justinianus dönemiyle ilişkilendirir ve Sultan II. Abdülhamid fotoğraf albümünden 1901 tarihli görüntüsünü yayımlar. Kapak fotoğrafı 7 Haziran 2014 tarihli güncel köprü fotoğrafıdır; 1901 arşiv fotoğrafı değildir. Fotoğraf kredisi: Acar54, Wikimedia Commons, CC BY-SA 3.0; dosya ve lisans: https://commons.wikimedia.org/wiki/File:Sangarius_Bridge,_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG.",
+        "literary_text": "Cemal Karaağaç, “Güz Faytonları”: “Sonra savruluşum gelir aklıma Beşköprü dolaylarında bir efsane.” Sait Faik Abasıyanık, “Üçüncü Mevki”: “Bu köprüye beş köprü derlerdi. Beş tane büyük gözü vardı.”",
         "place_name": "Beşköprü (Justinianus Köprüsü)",
         "district": "Serdivan",
         "latitude": 40.737343,
         "longitude": 30.372678,
-        "period": "Bizans dönemi, MS 558–560; Sultan II. Abdülhamid fotoğraf albümünde 1901 tarihli arşiv görüntüsü (Sakarya Büyükşehir Belediyesi yayını). Kapak fotoğrafı 2014 güncel görünümüdür.",
+        "period": "Bizans dönemi, MS 558–560; Sultan II. Abdülhamid fotoğraf albümünde 1901 tarihli arşiv görüntüsü. Kapak fotoğrafı 2014 güncel görünümüdür.",
         "tags": [
           "Beşköprü",
           "Justinianus Köprüsü",
@@ -119,13 +119,13 @@
           "güncel fotoğraf"
         ],
         "source_title": "Fahri Tuna (haz.), Sakarya Şairleri, s.354–355; Sakarya Üniversitesi Şehir Hafızası, Edebiyatçılar – Sait Faik Abasıyanık",
-        "source_url": "https://sakarya.bel.tr/uploads/files/sakaryasairleri.pdf#page=355",
+        "source_url": "https://sehirhafizasi.sakarya.edu.tr/tr/icerik/30080/162656/edebiyatcilar",
         "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sangarius_Bridge%2C_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG?width=1200",
         "gallery_urls": [],
         "status": "draft"
       },
       "photo_source_url": "https://commons.wikimedia.org/wiki/File:Sangarius_Bridge,_Justinyen_K%C3%B6pr%C3%BCs%C3%BC-3.JPG",
-      "notes": "Koordinat mevcut köprü yapısına aittir. İki yazar profili ayrı butonlarla görünür. 1901 tarihli tarihî fotoğraf belediye PDF'sinde yer alır ancak yeniden kullanım koşulları ayrıca doğrulanmalıdır.",
+      "notes": "Koordinat mevcut köprü yapısına aittir. İki yazar profili ayrı butonlarla görünür. 1901 tarihli arşiv fotoğrafı belediye yayını içinde bulunur, yeniden yayın koşulları ayrıca doğrulanmalıdır.",
       "historical_photo_candidates": [
         {
           "url": "https://sakarya.bel.tr/uploads/files/Sakarya.pdf#page=29",
@@ -378,7 +378,7 @@
         "author": "Sait Faik Abasıyanık",
         "work_title": "Meserret Oteli",
         "category": "Edebî mekân · kaybolmuş tarihî otel",
-        "description": "Sakarya Üniversitesi Şehir Hafızası'nın Sait Faik Abasıyanık sayfasında, Semaver kitabından alınan “Meserret Oteli” öyküsü yayımlanır. Öyküde istasyona inen yolcuların Adapazarı'ndaki Meserret Oteli'ne gitmesi, otelin kasabanın en güzel oteli olarak anılması anlatılır. 1932 şehir merkezi arşiv fotoğrafında da 'Messeret Hotel' adı görülür; Nahit Sırrı Örik'in 1933 tarihli Adapazarı anlatısı yerel otelin varlığını ve ana cadde çevresini destekler. Harita noktası eski Gümrükönü/ana cadde çevresinde yaklaşık tarihî referanstır; kesin parsel henüz doğrulanmamıştır. Bu kayıt İstanbul'daki aynı adlı otelle karıştırılmamalıdır.",
+        "description": "Sakarya Üniversitesi Şehir Hafızası'nın Sait Faik Abasıyanık sayfasında, Semaver kitabından alınan “Meserret Oteli” öyküsü yayımlanır. Öyküde istasyona inen yolcuların Adapazarı'ndaki Meserret Oteli'ne gitmesi, otelin kasabanın en güzel oteli olarak anlatılması yer alır. 1932 tarihli Adapazarı şehir merkezi fotoğrafında da “Messeret Hotel” adı görülür; fotoğrafın açıklaması oteli Halkevi'nin yakınındaki eski idari merkez içinde konumlandırır. Harita noktası eski Gümrükönü/ana cadde çevresinde yaklaşık tarihî referanstır; kesin parsel henüz doğrulanmamıştır. Bu kayıt İstanbul'daki aynı adlı otelle karıştırılmamalıdır.",
         "place_name": "Eski Meserret Oteli (yaklaşık tarihî konum)",
         "district": "Adapazarı",
         "latitude": 40.77691,
