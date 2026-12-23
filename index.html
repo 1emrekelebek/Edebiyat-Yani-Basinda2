@@ -1279,7 +1279,7 @@
           imageCaption.append(label);
 
           const description = record.description || "";
-          const creditMatch = description.match(/(?:Fotoğraf kredisi|Fotoğraf):\s*([^.]+)\.?/i);
+          const creditMatch = description.match(/(?:Fotoğraf kredisi|Fotoğraf):\s*([^;]+)(?:;|\.|$)/i);
           const creditUrlMatch = description.match(/(?:dosya sayfası|dosya ve lisans|lisans ve dosya sayfası):\s*(https?:\/\/\S+)/i);
 
           if (creditMatch) {
