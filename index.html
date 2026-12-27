@@ -1250,7 +1250,9 @@
       setText("placeDetailEyebrow", record.category || "Edebî mekân");
       setText("placeDetailHeroLabel", [record.place_name, record.category].filter(Boolean).join(" · ") || "Edebî mekân");
       setText("placeDetailTitle", record.title, "Başlıksız kayıt");
-      setText("placeDetailDescription", record.description, "Bu kayıt için henüz kısa açıklama eklenmemiş.");
+      const descriptionNode = document.getElementById("placeDetailDescription");
+      descriptionNode.textContent = record.description || "";
+      descriptionNode.hidden = !record.description;
       setText("placeDetailAuthor", record.author, "Belirtilmemiş");
       setText("placeDetailWork", record.work_title, "Belirtilmemiş");
       setText("placeDetailLocation", [record.place_name, record.district].filter(Boolean).join(" · "), "Konum belirtilmemiş");
