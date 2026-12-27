@@ -3,7 +3,11 @@
 
   const db = window.edebiyatAdminDb;
   const $ = (id) => document.getElementById(id);
-  const state = { bundle: null, records: [], writers: [], skipped: 0 };
+  const state = { bundle: null, records: [], writers: [], updates: [], skipped: 0 };
+  const UPDATE_FIELDS = [
+    "title", "author", "work_title", "category", "description",
+    "literary_text", "place_name", "source_title", "source_url"
+  ];
 
   const status = (message, kind = "") => {
     const node = $("researchImportStatus");
@@ -26,6 +30,33 @@
     rights_status: candidate.rights_status || "Yeniden kullanım izni ayrıca doğrulanmalı."
   });
 
+  function addUpdateButton() {
+    if ($("updateResearchDrafts")) return;
+    const anchor = $("importResearchRecords");
+    if (!anchor || !anchor.parentElement) return;
+    const button = document.createElement("button");
+    button.id = "updateResearchDrafts";
+    button.type = "button";
+    button.className = "btn primary";
+    button.textContent = "Eşleşen taslakları güncelle";
+    button.disabled = true;
+    anchor.parentElement.insertBefore(button, anchor);
+    button.addEventListener("click", updateDrafts);
+  }
+
+  function previewRow(container, titleText, detailText) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = titleText;
+    const detail = document.createElement("small");
+    detail.textContent = detailText;
+    info.append(title, detail);
+    row.append(info);
+    container.append(row);
+  }
+
   function renderPreview() {
     const recordsBox = $("researchRecordPreview");
     const writersBox = $("researchWriterPreview");
@@ -34,63 +65,33 @@
     recordsBox.replaceChildren();
     writersBox.replaceChildren();
 
+    state.updates.forEach(({ item }) => {
+      previewRow(
+        recordsBox,
+        item.payload.title,
+        "Mevcut taslak · edebî metin ve kaynak alanları güncellenecek"
+      );
+    });
+
     state.records.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "row";
-      const info = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = item.payload.title;
-      const detail = document.createElement("small");
-      detail.textContent = [
-        item.payload.author || "Yazar bağlantısı yok",
-        item.payload.place_name || item.payload.district || "Konum açıklaması yok",
-        item.payload.latitude == null || item.payload.longitude == null
-          ? "Koordinat eksik · haritada görünmez"
-          : "Taslak · yayımlanmamış"
-      ].join(" · ");
-      info.append(title, detail);
-
-      if (item.payload.image_url) {
-        const photo = document.createElement("small");
-        photo.textContent = "Kapak görseli: " + (item.notes || "Kaynak ve lisans açıklama alanında.");
-        info.append(photo);
-      }
-
-      (item.historical_photo_candidates || []).forEach((candidate) => {
-        if (!candidate.url) return;
-        const link = document.createElement("a");
-        link.href = candidate.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Tarihî arşiv adayı ↗";
-        link.title = candidate.rights_status || "Kullanım iznini kontrol et";
-        link.style.display = "block";
-        link.style.fontSize = "11px";
-        info.append(link);
-      });
-
-      row.append(info);
-      recordsBox.append(row);
+      previewRow(
+        recordsBox,
+        item.payload.title,
+        (item.payload.author || "Yazar bağlantısı yok") + " · Yeni taslak olarak eklenecek"
+      );
     });
 
     state.writers.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "row";
-      const info = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = item.payload.name;
-      const detail = document.createElement("small");
-      detail.textContent = [
-        item.payload.profession || "Yazar",
-        item.payload.years || "Yaşam yılları belirtilmemiş",
-        "Taslak"
-      ].join(" · ");
-      info.append(title, detail);
-      row.append(info);
-      writersBox.append(row);
+      previewRow(
+        writersBox,
+        item.payload.name,
+        (item.payload.profession || "Yazar") + " · Yeni taslak olarak eklenecek"
+      );
     });
 
-    if (!state.records.length) recordsBox.textContent = "Eklenecek yeni mekân taslağı yok.";
+    if (!state.records.length && !state.updates.length) {
+      recordsBox.textContent = "Eklenecek veya güncellenecek mekân taslağı yok.";
+    }
     if (!state.writers.length) writersBox.textContent = "Eklenecek yeni yazar taslağı yok.";
 
     $("researchNewRecords").textContent = state.records.length;
@@ -99,6 +100,11 @@
 
     $("importResearchRecords").disabled = !state.bundle || !state.records.length;
     $("importResearchWriters").disabled = !state.bundle || !state.writers.length;
+    const updateButton = $("updateResearchDrafts");
+    if (updateButton) {
+      updateButton.disabled = !state.bundle || !state.updates.length;
+      updateButton.textContent = "Eşleşen taslakları güncelle (" + state.updates.length + ")";
+    }
   }
 
   async function loadPackage() {
@@ -123,29 +129,44 @@
       }
 
       const [recordResult, writerResult] = await Promise.all([
-        db.from("literary_records").select("id,title,author,place_name"),
+        db.from("literary_records").select("id,title,author,place_name,status"),
         db.from("writer_profiles").select("id,name")
       ]);
 
       if (recordResult.error) throw new Error("Mekân kayıtları okunamadı: " + recordResult.error.message);
       if (writerResult.error) throw new Error("Yazar profilleri okunamadı: " + writerResult.error.message);
 
-      const recordKeys = new Set((recordResult.data || []).map((record) => normalize(record.title)));
+      const dbRecords = recordResult.data || [];
       const writerKeys = new Set((writerResult.data || []).map((writer) => normalize(writer.name)));
+      const usedIds = new Set();
 
       state.records = [];
       state.writers = [];
+      state.updates = [];
       state.skipped = 0;
 
       for (const item of bundle.records) {
         const payload = item.payload || {};
-        const key = normalize(payload.title);
-        if (!key || !payload.title || recordKeys.has(key)) {
+        const names = [payload.title, ...(item.match_titles || [])]
+          .map(normalize)
+          .filter(Boolean);
+        if (!names.length || !payload.title) {
           state.skipped += 1;
           continue;
         }
-        recordKeys.add(key);
-        state.records.push(item);
+
+        const matches = dbRecords.filter((record) => names.includes(normalize(record.title)));
+        const draftMatches = matches.filter((record) => record.status === "draft" && !usedIds.has(record.id));
+
+        if (matches.length === 1 && draftMatches.length === 1) {
+          usedIds.add(draftMatches[0].id);
+          state.updates.push({ item, recordId: draftMatches[0].id, oldTitle: draftMatches[0].title });
+        } else if (matches.length === 0) {
+          state.records.push(item);
+        } else {
+          // Published, duplicate, or ambiguous titles are never modified and are not re-inserted.
+          state.skipped += 1;
+        }
       }
 
       for (const item of bundle.writers) {
@@ -164,19 +185,77 @@
 
       const reviewCount = (bundle.existing_record_review || []).length;
       status(
+        state.updates.length + " mevcut mekân taslağı güncellenmeye hazır; " +
         state.records.length + " yeni mekân ve " + state.writers.length +
         " yeni yazar taslağı hazır. " + state.skipped +
-        " tekrar/eksik kayıt atlandı. " +
-        (reviewCount ? reviewCount + " mevcut kayıt manuel inceleme bekliyor." : ""),
+        " yayımdaki/tekrar/kararsız kayıt korundu. " +
+        (reviewCount ? reviewCount + " mevcut kayıt (Meserret Oteli gibi) ayrı manuel incelemede." : ""),
         "ok"
       );
     } catch (error) {
       state.bundle = null;
       state.records = [];
       state.writers = [];
+      state.updates = [];
       renderPreview();
       status(error.message || "Araştırma paketi yüklenemedi.", "error");
     } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function updateDrafts() {
+    if (!state.updates.length) return;
+    const approved = window.confirm(
+      state.updates.length + " mevcut mekân kaydının yalnızca TASLAK olanları güncellenecek. " +
+      "Başlık, yazar/eser bilgisi, edebî metin ve kaynak alanları yenilenecek. " +
+      "Kısa açıklama pakette boş olduğu için boş kalacak. Görseller, koordinatlar, etiketler ve yayın durumu korunacak. " +
+      "Yayındaki kayıtlar ve Meserret Oteli/Sakarya Türküsü bu işlem kapsamı dışındadır. Devam edilsin mi?"
+    );
+    if (!approved) return;
+
+    const button = $("updateResearchDrafts");
+    button.disabled = true;
+    let success = 0;
+    let skipped = 0;
+    status("Eşleşen taslak kayıtlar güncelleniyor…");
+
+    try {
+      for (const entry of state.updates) {
+        const payload = {};
+        for (const field of UPDATE_FIELDS) {
+          if (Object.prototype.hasOwnProperty.call(entry.item.payload, field)) {
+            payload[field] = entry.item.payload[field] === "" ? null : entry.item.payload[field];
+          }
+        }
+
+        const result = await db.from("literary_records")
+          .update(payload)
+          .eq("id", entry.recordId)
+          .eq("status", "draft")
+          .select("id,title,status");
+
+        if (result.error) throw result.error;
+        if (Array.isArray(result.data) && result.data.length === 1 && result.data[0].status === "draft") {
+          success += 1;
+        } else {
+          skipped += 1;
+        }
+      }
+
+      if (typeof window.edebiyatReloadData === "function") {
+        await window.edebiyatReloadData();
+      }
+      await loadPackage();
+      status(
+        success + " taslak kayıt güncellendi. " +
+        skipped + " kayıt, artık taslak olmadığı veya eşleşmesi değiştiği için atlandı. " +
+        "Yayımlanmış kayıtlar değiştirilmedi.",
+        "ok"
+      );
+    } catch (error) {
+      status("Güncelleme sırasında hata oluştu: " + (error.message || "Bilinmeyen hata") +
+        ". Başarıyla tamamlanan kayıtlar korunur; tekrar yükleyip kalanları kontrol et.", "error");
       button.disabled = false;
     }
   }
@@ -189,9 +268,8 @@
     const table = isRecords ? "literary_records" : "writer_profiles";
     const label = isRecords ? "mekân" : "yazar";
     const approved = window.confirm(
-      items.length + " adet " + label + " taslağı " + table +
-      " tablosuna eklenecek. Hepsi draft olarak kalacak. " +
-      "Mevcut kayıtlar güncellenmeyecek veya silinmeyecek. Devam edilsin mi?"
+      items.length + " adet yeni " + label + " taslağı " + table +
+      " tablosuna eklenecek. Hepsi draft olarak kalacak. Devam edilsin mi?"
     );
     if (!approved) return;
 
@@ -232,6 +310,7 @@
     }
   }
 
+  addUpdateButton();
   $("loadResearchPackage")?.addEventListener("click", loadPackage);
   $("importResearchRecords")?.addEventListener("click", () => insertDrafts("records"));
   $("importResearchWriters")?.addEventListener("click", () => insertDrafts("writers"));
