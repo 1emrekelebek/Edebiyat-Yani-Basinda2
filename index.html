@@ -1063,33 +1063,77 @@
         }
       } catch (error) { setStatus(error.message || 'Bildirim ayarlanamadı.', true); }
     });
-    // Bildirim tıklamasıyla gelen mekân kimliğini haritaya aç.
+    // Bildirimden gelen mekânları, harita verileri gerçekten hazır olduğunda aç.
     const params = new URLSearchParams(location.search);
-    const recordId = params.get('mekan');
-    const recordIds = (params.get('mekanlar') || '').split(',').filter(Boolean);
-    if (recordId || recordIds.length) {
-      const waitForMap = setInterval(() => {
-        if (typeof window.focusLiteraryRecord === 'function' && window.publishedLocatedLiteraryRecords) {
-          clearInterval(waitForMap);
-          const ids = recordId ? [recordId] : recordIds;
-          const matched = window.publishedLocatedLiteraryRecords.filter(item => ids.includes(String(item.id)));
-          if (matched.length) {
-            const box = $('nearbyResults'); box.replaceChildren();
-            matched.forEach((record, index) => {
-              const item = document.createElement('div'); item.className = 'nearbyResult';
-              const title = document.createElement('strong'); title.textContent = record.place_name || record.title || 'Edebî mekân';
-              const detail = document.createElement('small'); detail.textContent = [record.author, record.work_title].filter(Boolean).join(' · ') || 'Edebî kayıt';
-              item.append(title, detail); item.style.cursor = 'pointer';
-              item.addEventListener('click', () => window.focusLiteraryRecord(record.id)); box.append(item);
-            });
-            $('nearbyCard').scrollIntoView({ behavior:'smooth', block:'center' });
-            window.focusLiteraryRecord(matched[0].id);
-            setStatus(matched.length === 1 ? 'Bildirimden açılan edebiyat durağı.' : `Bildirimden açılan ${matched.length} yakın edebiyat durağı.`);
-          }
-        }
-      }, 300);
-      setTimeout(() => clearInterval(waitForMap), 15000);
+    const notificationRecordId = params.get('mekan');
+    const notificationRecordIds = (params.get('mekanlar') || '').split(',').filter(Boolean);
+    async function openNotificationPlaces() {
+      if (!notificationRecordId && !notificationRecordIds.length) return;
+      const mapReady = () =>
+        typeof window.focusLiteraryRecord === 'function' &&
+        Array.isArray(window.publishedLocatedLiteraryRecords);
+      if (!mapReady()) {
+        await new Promise(resolve => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            window.removeEventListener('literary-map-records-ready', finish);
+            clearTimeout(timeout);
+            resolve();
+          };
+          const timeout = setTimeout(finish, 30000);
+          window.addEventListener('literary-map-records-ready', finish, { once: true });
+          if (mapReady()) finish();
+        });
+      }
+      if (!mapReady()) {
+        setStatus('Bildirimdeki mekân açılamadı: harita kayıtları yüklenemedi. Haritayı yenileyip bildirime tekrar dokunabilirsin.', true);
+        return;
+      }
+
+      const requestedIds = notificationRecordId ? [notificationRecordId] : notificationRecordIds;
+      const idSet = new Set(requestedIds.map(String));
+      const matched = window.publishedLocatedLiteraryRecords.filter(record => idSet.has(String(record.id)));
+      if (!matched.length) {
+        setStatus('Bildirimdeki mekân artık yayımlanmış veya koordinatı geçerli bir kayıt olarak bulunamadı.', true);
+        return;
+      }
+
+      const box = $('nearbyResults');
+      box.replaceChildren();
+      matched.forEach(record => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'nearbyResult';
+        item.style.width = '100%';
+        item.style.textAlign = 'left';
+        const title = document.createElement('strong');
+        title.textContent = record.place_name || record.title || 'Edebî mekân';
+        const detail = document.createElement('small');
+        detail.textContent = [record.author, record.work_title].filter(Boolean).join(' · ') || 'Edebî kayıt';
+        item.append(title, detail);
+        item.addEventListener('click', () => {
+          window.focusLiteraryRecord(record.id);
+          setStatus('Haritada seçilen edebiyat durağının edebî ayrıntıları açık.');
+        });
+        box.append(item);
+      });
+
+      $('nearbyCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.focusLiteraryRecord(matched[0].id)) {
+        setStatus(matched.length === 1
+          ? 'Bildirimden açılan mekânın harita konumu ve edebî ayrıntıları gösteriliyor.'
+          : `Bildirimden gelen ${matched.length} mekân listelendi; ilk mekânın edebî ayrıntıları açıldı.`);
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('mekan');
+        cleanUrl.searchParams.delete('mekanlar');
+        history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      } else {
+        setStatus('Mekân bulundu ancak haritada açılamadı. Haritayı yenileyip tekrar deneyebilirsin.', true);
+      }
     }
+    openNotificationPlaces();
     registerWorker().catch(error => console.info('Service Worker henüz etkin değil:', error.message));
   </script>
 
@@ -1447,6 +1491,8 @@
         });
         markers.push(marker);
       });
+
+      window.dispatchEvent(new CustomEvent("literary-map-records-ready"));
 
       const invalidCount = records.length - located.length;
       if (!records.length) {
