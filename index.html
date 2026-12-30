@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf7">
+  <meta name="application-name" content="Edebiyat Yanı Başında">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Edebiyat Yanı">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <meta name="description" content="Sakarya'nın edebî hafızasını mekânlar, yazarlar ve eserler üzerinden keşfet.">
   <title>Edebiyat Yanı Başında — Sakarya'nın edebî hafızası</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -321,6 +328,7 @@
             <div class="heroActions">
               <a class="btn" href="#harita">Haritayı keşfet <span aria-hidden="true">↗</span></a>
               <a class="btn light" href="#yazarlar">Yazarları tanı</a>
+              <button class="btn light" id="pwaInstallBtn" type="button">Ana ekrana ekle</button>
             </div>
             <div class="heroMeta">
               <div><strong>01</strong><span>İlk harita noktası</span></div>
@@ -431,6 +439,7 @@
                 <div class="detailLinks">
                   <div class="placeWriterLinks" id="placeDetailWriterLinks" aria-label="Mekânla ilişkili yazar profilleri"></div>
                   <a class="textLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Kaynağı incele ↗</a>
+                  <a class="textLink" id="placeDirectionsLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Bulunduğun yerden yol tarifi al ↗</a>
                 </div>
                 <section class="placeGallery" id="placeDetailGallery" hidden aria-label="Mekânın tarihî ve güncel fotoğraf galerisi">
                   <h4>Fotoğraf arşivi</h4>
@@ -1366,6 +1375,23 @@
         }
       }
 
+      const directionsLink = document.getElementById("placeDirectionsLink");
+      if (directionsLink) {
+        const hasCoordinates = validCoordinate(record);
+        directionsLink.hidden = !hasCoordinates;
+        if (hasCoordinates) {
+          const destination = Number(record.latitude).toFixed(6) + "," + Number(record.longitude).toFixed(6);
+          const isAppleMapsDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          directionsLink.href = isAppleMapsDevice
+            ? "https://maps.apple.com/?daddr=" + encodeURIComponent(destination)
+            : "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination);
+          directionsLink.textContent = "Bulunduğun yerden yol tarifi al ↗";
+        } else {
+          directionsLink.removeAttribute("href");
+        }
+      }
+
       if (validCoordinate(record)) {
         map.easeTo({
           center: [Number(record.longitude), Number(record.latitude)],
@@ -1543,6 +1569,63 @@
     map.on("resize", () => map.resize());
     window.addEventListener("resize", () => map.resize());
     window.setTimeout(() => map.resize(), 300);
+  </script>
+
+  <script>
+    (() => {
+      const installButton = document.getElementById("pwaInstallBtn");
+      if (!installButton) return;
+
+      let deferredInstallPrompt = null;
+      const toast = document.getElementById("toast");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      const showInstallMessage = (message) => {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(showInstallMessage.timer);
+        showInstallMessage.timer = window.setTimeout(() => toast.classList.remove("show"), 5200);
+      };
+
+      installButton.hidden = isStandalone;
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButton.textContent = "Uygulamayı yükle";
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") {
+            installButton.hidden = true;
+            showInstallMessage("Kurulum başlatıldı. Edebiyat Yanı Başında ana ekranına ekleniyor.");
+          } else {
+            showInstallMessage("Kurulum iptal edildi. Daha sonra yeniden deneyebilirsin.");
+          }
+          return;
+        }
+
+        const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (isAppleMobile) {
+          showInstallMessage("Safari’de Paylaş simgesine dokun, ardından “Ana Ekrana Ekle” seçeneğini seç.");
+        } else {
+          showInstallMessage("Tarayıcı menüsünü açıp “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini kullan.");
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installButton.hidden = true;
+        showInstallMessage("Edebiyat Yanı Başında cihazına eklendi.");
+      });
+    })();
   </script>
 
 </body>
