@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Edebiyat Yanı Başında</title>
+  <rect width="512" height="512" rx="230" fill="#536757"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#dacdb8" stroke-width="8"/>
+  <path d="M176 133h162v41H218v61h135v41H218v62h120v41H176z" fill="#fbfaf7"/>
+</svg>

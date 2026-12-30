@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Edebiyat Yanı Başında",
+  "short_name": "Edebiyat Yanı",
+  "description": "Sakarya'nın edebî hafızasını mekânlar, yazarlar ve eserler üzerinden keşfet.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
+  "categories": ["education", "books", "travel"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

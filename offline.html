@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Çevrimdışısın · Edebiyat Yanı Başında</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light;--paper:#fbfaf7;--ink:#20231f;--muted:#6c7068;--accent:#8a6b48}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+    main{width:min(560px,100%);padding:36px;border:1px solid #e7e5de;border-radius:22px;background:#fff;box-shadow:0 18px 60px rgba(31,35,30,.07);text-align:center}
+    img{width:76px;height:76px}
+    h1{margin:20px 0 8px;font:600 32px/1.15 Georgia,serif}
+    p{color:var(--muted);font-size:14px}
+    button{margin-top:16px;padding:12px 20px;border:0;border-radius:999px;background:var(--ink);color:white;font:600 14px system-ui;cursor:pointer}
+    small{display:block;margin-top:18px;color:var(--muted);font-size:11px}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="./icons/icon.svg" alt="">
+    <h1>Şimdilik satırlara ara verdik.</h1>
+    <p>İnternet bağlantısı yok. Edebî haritanın mekânları ve güncel içerikleri yüklemek için yeniden çevrimiçi olman gerekiyor.</p>
+    <button type="button" onclick="location.reload()">Yeniden dene</button>
+    <small>Bağlantı geldiğinde bu sayfa kendiliğinden yenilenir.</small>
+  </main>
+  <script>window.addEventListener("online",()=>location.reload());</script>
+</body>
+</html>
