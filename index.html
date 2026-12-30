@@ -384,10 +384,10 @@
             <div class="nearbyCard" id="nearbyCard">
               <div class="eyebrow">Konum tabanlı keşif</div>
               <h3>Yakınındaki edebiyat durakları</h3>
-              <p>Konumunu paylaşarak yakındaki edebiyat mekânlarına yaklaştığında bilgilendirme alabilirsin. Konum takibi yalnızca bu sayfa açıkken çalışır.</p>
+              <p>Konumunu paylaşarak yakınındaki edebiyat duraklarını keşfet. Yaklaşma bildirimi için bu sayfanın veya ana ekrana eklediğin PWA’nın açık ve konum takibinin etkin olması gerekir; kapalıyken sürekli GPS takibi yapılamaz.</p>
               <div class="nearbyActions">
                 <button class="btn" id="nearbyStartBtn" type="button">◎ Yakınımdaki mekânları bul</button>
-                <button class="btn light" id="notificationEnableBtn" type="button">♧ Bildirim izni ver</button>
+                <button class="btn light" id="notificationEnableBtn" type="button">♧ Açıkken bildirim izni ver</button>
               </div>
               <div class="nearbyRadiusControl" style="margin:14px 0;">
                 <label for="nearbyRadiusSelect" style="font-size:13px;font-weight:700;">Bildirim mesafesi</label>
@@ -1068,7 +1068,7 @@
         await registerWorker();
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
-          setStatus('Bildirim izni verildi. Yakınlık takibi başlatıldığında, sayfa açıkken sana edebî mekân bildirimleri gösterilecek.');
+          setStatus('Bildirim izni verildi. Yakınlık bildirimi, sayfa veya PWA açıkken konum takibi çalıştığı sürece gösterilir. Uygulama kapalıyken GPS ile yaklaşma algılanmaz.');
           if (lastPosition && records.length) showNearby(lastPosition);
         } else {
           setStatus('Bildirim izni verilmedi. İstersen tarayıcı ayarlarından daha sonra açabilirsin.', true);
