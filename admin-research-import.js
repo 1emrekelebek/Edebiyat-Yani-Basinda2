@@ -30,6 +30,132 @@
     rights_status: candidate.rights_status || "Yeniden kullanım izni ayrıca doğrulanmalı."
   });
 
+
+  function addPublishPackageButton() {
+    if ($("publishResearchPackage")) return;
+    const anchor = $("importResearchWriters");
+    if (!anchor || !anchor.parentElement) return;
+    const button = document.createElement("button");
+    button.id = "publishResearchPackage";
+    button.type = "button";
+    button.className = "btn primary";
+    button.textContent = "Araştırma paketi kayıtlarını ana sayfada yayımla";
+    button.disabled = true;
+    anchor.parentElement.appendChild(button);
+    button.addEventListener("click", publishResearchPackage);
+  }
+
+  function validSakaryaCoordinate(payload) {
+    const lat = Number(payload.latitude);
+    const lng = Number(payload.longitude);
+    return payload.latitude !== null && payload.latitude !== "" &&
+      payload.longitude !== null && payload.longitude !== "" &&
+      Number.isFinite(lat) && Number.isFinite(lng) &&
+      lat >= 39.5 && lat <= 42 && lng >= 29 && lng <= 32;
+  }
+
+  async function publishResearchPackage() {
+    if (!state.bundle) return;
+    const records = state.bundle.records || [];
+    const writers = state.bundle.writers || [];
+    const eligibleRecords = records.filter(item => validSakaryaCoordinate(item.payload || {}));
+    const invalidRecords = records.length - eligibleRecords.length;
+    const approved = window.confirm(
+      eligibleRecords.length + " mekân ve " + writers.length + " yazar ana sayfada yayımlanacak. " +
+      "Yalnızca araştırma paketindeki eşleşen taslaklar yayımlanır; mevcut yayımlanmış içerikler değiştirilmez. " +
+      "Yaklaşık konum olarak işaretlenmiş mekânlar haritada yaklaşık nokta olarak görünür. " +
+      (invalidRecords ? invalidRecords + " koordinatı geçersiz mekân yayımlanmayacak. " : "") +
+      "Devam edilsin mi?"
+    );
+    if (!approved) return;
+
+    const button = $("publishResearchPackage");
+    button.disabled = true;
+    status("Mekânlar ve yazar profilleri yayımlanıyor…");
+    let publishedRecords = 0, publishedWriters = 0, skippedRecords = 0, skippedWriters = 0;
+
+    try {
+      const [recordResult, writerResult] = await Promise.all([
+        db.from("literary_records").select("id,title,status,latitude,longitude"),
+        db.from("writer_profiles").select("id,name,status")
+      ]);
+      if (recordResult.error) throw new Error("Mekânlar okunamadı: " + recordResult.error.message);
+      if (writerResult.error) throw new Error("Yazarlar okunamadı: " + writerResult.error.message);
+      const dbRecords = recordResult.data || [];
+      const dbWriters = writerResult.data || [];
+
+      for (const item of eligibleRecords) {
+        const payload = item.payload || {};
+        const aliases = [payload.title, ...(item.match_titles || [])].map(normalize).filter(Boolean);
+        const matches = dbRecords.filter(row => aliases.includes(normalize(row.title)));
+        if (matches.length === 1 && matches[0].status === "draft") {
+          const row = matches[0];
+          if (!validSakaryaCoordinate(row)) { skippedRecords++; continue; }
+          const result = await db.from("literary_records")
+            .update({ status: "published" })
+            .eq("id", row.id)
+            .eq("status", "draft")
+            .select("id,status");
+          if (result.error) throw result.error;
+          if (Array.isArray(result.data) && result.data.length === 1 && result.data[0].status === "published") {
+            publishedRecords++;
+          } else skippedRecords++;
+        } else if (matches.length === 0) {
+          const insertPayload = { ...payload, status: "published" };
+          if (Array.isArray(item.historical_photo_candidates)) {
+            const existing = Array.isArray(insertPayload.gallery_urls) ? insertPayload.gallery_urls : [];
+            insertPayload.gallery_urls = [...existing, ...item.historical_photo_candidates
+              .filter(candidate => candidate && /^https?:\\/\\//i.test(candidate.url || ""))
+              .map(archiveLinkValue)];
+          }
+          const result = await db.from("literary_records").insert(insertPayload).select("id,status");
+          if (result.error) throw result.error;
+          if (Array.isArray(result.data) && result.data.length === 1) publishedRecords++;
+          else skippedRecords++;
+        } else skippedRecords++;
+      }
+
+      for (const item of writers) {
+        const payload = item.payload || {};
+        const matches = dbWriters.filter(row => normalize(row.name) === normalize(payload.name));
+        if (matches.length === 1 && matches[0].status === "draft") {
+          const result = await db.from("writer_profiles")
+            .update({ status: "published" })
+            .eq("id", matches[0].id)
+            .eq("status", "draft")
+            .select("id,status");
+          if (result.error) throw result.error;
+          if (Array.isArray(result.data) && result.data.length === 1 && result.data[0].status === "published") {
+            publishedWriters++;
+          } else skippedWriters++;
+        } else if (matches.length === 0) {
+          const result = await db.from("writer_profiles")
+            .insert({ ...payload, status: "published" })
+            .select("id,status");
+          if (result.error) throw result.error;
+          if (Array.isArray(result.data) && result.data.length === 1) publishedWriters++;
+          else skippedWriters++;
+        } else if (matches.length === 1 && matches[0].status === "published") {
+          skippedWriters++;
+        } else skippedWriters++;
+      }
+
+      if (typeof window.edebiyatReloadData === "function") await window.edebiyatReloadData();
+      await loadPackage();
+      status(
+        publishedRecords + " mekân ve " + publishedWriters + " yazar yayımlandı. " +
+        skippedRecords + " mekân ve " + skippedWriters + " yazar atlandı. " +
+        "Ana sayfayı yenilediğinde yayımlanan kayıtlar görünür.",
+        "ok"
+      );
+    } catch (error) {
+      status("Yayımlama sırasında hata oluştu: " + (error.message || "Bilinmeyen hata") +
+        ". Tamamlanan kayıtlar korunur; yeniden yükleyip kalanları kontrol edebilirsin.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function addUpdateButton() {
     if ($("updateResearchDrafts")) return;
     const anchor = $("importResearchRecords");
@@ -100,6 +226,10 @@
 
     $("importResearchRecords").disabled = !state.bundle || !state.records.length;
     $("importResearchWriters").disabled = !state.bundle || !state.writers.length;
+    const publishButton = $("publishResearchPackage");
+    if (publishButton) {
+      publishButton.disabled = !state.bundle || (!state.records.length && !state.writers.length && !state.updates.length);
+    }
     const updateButton = $("updateResearchDrafts");
     if (updateButton) {
       updateButton.disabled = !state.bundle || !state.updates.length;
@@ -311,6 +441,7 @@
   }
 
   addUpdateButton();
+  addPublishPackageButton();
   $("loadResearchPackage")?.addEventListener("click", loadPackage);
   $("importResearchRecords")?.addEventListener("click", () => insertDrafts("records"));
   $("importResearchWriters")?.addEventListener("click", () => insertDrafts("writers"));
