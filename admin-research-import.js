@@ -105,7 +105,7 @@
           if (Array.isArray(item.historical_photo_candidates)) {
             const existing = Array.isArray(insertPayload.gallery_urls) ? insertPayload.gallery_urls : [];
             insertPayload.gallery_urls = [...existing, ...item.historical_photo_candidates
-              .filter(candidate => candidate && /^https?:\\/\\//i.test(candidate.url || ""))
+              .filter(candidate => candidate && /^https?:\/\//i.test(candidate.url || ""))
               .map(archiveLinkValue)];
           }
           const result = await db.from("literary_records").insert(insertPayload).select("id,status");
